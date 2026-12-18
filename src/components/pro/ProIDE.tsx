@@ -319,18 +319,18 @@ export default function ProIDE() {
 
         {/* Machine column */}
         <aside className={`min-h-0 flex-col gap-4 overflow-y-auto lg:flex lg:w-[440px] lg:shrink-0 xl:w-[480px] ${tab === 'code' ? 'hidden' : 'flex'}`}>
-          <div className="hidden lg:block">
+          <div className="hidden shrink-0 lg:block">
             <Lcd lines={lcdLines} busy={running} />
           </div>
           {view && (
             <>
-              <div className={`flex-col gap-4 lg:flex ${tab === 'registers' ? 'flex' : 'hidden'}`}>
+              <div className={`shrink-0 flex-col gap-4 lg:flex ${tab === 'registers' ? 'flex' : 'hidden'}`}>
                 <PanelTitle>Registers</PanelTitle>
                 <Registers view={view} disabled={running} onSet={(name, value) => send({ type: 'register', name, value })} />
                 <PanelTitle>Flags</PanelTitle>
                 <Flags view={view} />
               </div>
-              <div className={`min-h-0 flex-col gap-2 lg:flex ${tab === 'memory' ? 'flex' : 'hidden'}`}>
+              <div className={`shrink-0 flex-col gap-2 lg:flex ${tab === 'memory' ? 'flex' : 'hidden'}`}>
                 <PanelTitle>Memory</PanelTitle>
                 <Memory
                   view={view}
@@ -342,7 +342,7 @@ export default function ProIDE() {
                   }}
                 />
               </div>
-              <div className={`flex-col lg:flex ${tab === 'boards' ? 'flex' : 'hidden'}`}>
+              <div className={`shrink-0 flex-col lg:flex ${tab === 'boards' ? 'flex' : 'hidden'}`}>
                 <Modules
                   io={view.io}
                   onModule={(module) => send({ type: 'module', module })}
@@ -352,7 +352,7 @@ export default function ProIDE() {
                 />
               </div>
               {program && (
-                <details className="group hidden rounded-xl border border-[#242424] px-4 py-3 text-[14px] leading-relaxed text-[#BDBDB5] lg:block" open>
+                <details className="group hidden shrink-0 rounded-xl border border-[#242424] px-4 py-3 text-[14px] leading-relaxed text-[#BDBDB5] lg:block" open>
                   <summary className="cursor-pointer list-none font-semibold text-[#EAEAE6]">
                     About this program <span className="float-right text-[#6E6E66] group-open:rotate-180">▾</span>
                   </summary>
