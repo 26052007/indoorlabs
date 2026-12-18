@@ -11,7 +11,7 @@ const lcd = Doto({ subsets: ['latin'], weight: ['800'], variable: '--font-lcd', 
 export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: { apple: '/icons/apple-touch-icon.png' },
-  appleWebApp: { capable: true, title: 'INDOORLABS', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'INDOORLABS', statusBarStyle: 'black' },
   title: 'INDOORLABS — 8086 virtual lab',
   description: 'Run every 8086 microprocessor lab experiment in your browser, on a laptop or a phone. Developed at IIIT Allahabad.',
 };

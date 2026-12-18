@@ -3,7 +3,7 @@
   "short_name": "INDOORLABS",
   "description": "Run your 8086 microprocessor lab experiments in the browser, on a laptop or a phone. Works offline.",
   "id": "/",
-  "start_url": "/kit",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

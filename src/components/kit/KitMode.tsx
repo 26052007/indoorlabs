@@ -105,9 +105,9 @@ export default function KitMode() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#0D0D0D] font-body text-[#EAEAE6]" ref={area}>
-      <header className="flex items-center gap-3 border-b border-[#1F1F1F] px-4 py-3 lg:px-6">
-        <Link href="/" className="font-display text-[18px] font-extrabold tracking-[-0.02em]">
+    <div className="flex min-h-dvh flex-col bg-[#0D0D0D] pb-[env(safe-area-inset-bottom)] font-body text-[#EAEAE6]" ref={area}>
+      <header className="flex items-center gap-3 border-b border-[#1F1F1F] px-4 py-3 max-[359px]:gap-2 max-[359px]:px-3 lg:px-6">
+        <Link href="/" className="font-display text-[18px] font-extrabold tracking-[-0.02em] max-[359px]:text-[15px]">
           INDOORLABS
         </Link>
         <span className="hidden text-[#3A3A3A] sm:inline">/</span>

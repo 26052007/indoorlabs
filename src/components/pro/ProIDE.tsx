@@ -190,13 +190,13 @@ export default function ProIDE() {
     <div className="flex h-dvh flex-col bg-[#0D0D0D] font-body text-[#EAEAE6]">
       {/* ---------------------------------------------------------- top bar */}
       <header className="flex items-center gap-3 border-b border-[#1F1F1F] px-4 py-3 lg:px-6">
-        <Link href="/" className="font-display text-[18px] font-extrabold tracking-[-0.02em]">
+        <Link href="/" className="font-display text-[18px] font-extrabold tracking-[-0.02em] max-[359px]:text-[15px]">
           INDOORLABS
         </Link>
-        <span className="text-[#3A3A3A]">/</span>
-        <span className="font-display text-[16px] font-bold tracking-[-0.02em]">Pro</span>
+        <span className="hidden text-[#3A3A3A] sm:inline">/</span>
+        <span className="hidden font-display text-[16px] font-bold tracking-[-0.02em] sm:inline">Pro</span>
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" onClick={() => setPicker(true)} className="rounded-full bg-[#EAEAE6] px-4 py-2 text-[14px] font-semibold text-[#0D0D0D] transition-colors hover:bg-white">
+          <button type="button" onClick={() => setPicker(true)} className="whitespace-nowrap rounded-full bg-[#EAEAE6] px-4 py-2 text-[14px] font-semibold text-[#0D0D0D] transition-colors hover:bg-white">
             Lab programs
           </button>
           <div className="hidden items-center gap-1 md:flex">
