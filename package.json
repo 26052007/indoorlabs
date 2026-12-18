@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/build-sw.cjs",
+    "build:manuals": "node scripts/build-manuals.cjs",
+    "build:icons": "node scripts/build-icons.cjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -14,6 +16,13 @@
     "test:asm-nasm": "tsx scripts/asm-diff.ts"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

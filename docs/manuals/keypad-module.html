@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>20-key keypad module</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="kicker">INDOORLABS · User manual 02</div>
+<h1>20-key keypad module (ET-KB)</h1>
+<p class="lede">How the ET-KB keypad is wired to the 8255 on the kit, how its scan program finds a pressed key, and a line-by-line walkthrough of the program in the keyboard interface manual.</p>
+<div class="note"><b>Status in INDOORLABS:</b> the 8255 and the ET-KB keypad hardware are not simulated yet, so the scan program assembles and runs, but reads no real key presses. This manual explains the theory for your lab record. A simulated 8255 is planned.</div>
+
+<h2>1. The idea: a key matrix</h2>
+<p>Twenty keys are wired in a matrix of <b>3 rows by 8 columns</b>, using 11 lines instead of 20. Each key joins one row to one column. The microprocessor does not wait for an interrupt. It <b>scans</b>:</p>
+<ol><li>Drive one row line high (PC0, PC1 or PC2), the others low.</li><li>Read the columns on port A (PA0 to PA7). The columns are pulled low by 5.6 kΩ resistors, so with no key pressed port A reads 00H.</li><li>If a key in the driven row is pressed, its column bit reads 1.</li><li>Combine the row and column into a key code, and show it.</li></ol>
+
+<h2>2. 8255 setup</h2>
+<table><tr><th>Port</th><th>Address</th><th>Direction</th><th>Used for</th></tr>
+<tr><td>Port A</td><td>8801H</td><td>input</td><td>columns PA0 to PA7</td></tr>
+<tr><td>Port C</td><td>8805H</td><td>output</td><td>rows PC0 to PC2</td></tr>
+<tr><td>Control</td><td>8807H</td><td>output</td><td>mode word</td></tr></table>
+<p>Control word <b>90H</b> = <code>1001 0000</code>: mode 0 for both groups, port A as input, port B as output, port C as output.</p>
+
+<h2>3. Key code</h2>
+<p>The program keeps a row pattern in BL (01H, 02H, 04H) and a row base in BH (00H, 08H, 10H). When a column bit is found, its number (0 to 7) is added to the row base:</p>
+<pre>key code = row base + column number   (00H to 17H)</pre>
+
+<h2>4. The program (at 1000:0200)</h2>
+<p>This is the listing from the keyboard interface manual. It assembles byte for byte in INDOORLABS (see the project's tests).</p>
+<pre>1000:0200  BA 07 88    MOV DX,8807    <span class="c">; control port</span>
+0203       B0 90       MOV AL,90      <span class="c">; A in, C out</span>
+0205       EE          OUT DX,AL
+0206       B7 00       MOV BH,00      <span class="c">; row base = 0</span>
+0208       B3 01       MOV BL,01      <span class="c">; first row pattern</span>
+020A       88 D8       MOV AL,BL      <span class="c">; SCAN: drive the row</span>
+020C       BA 05 88    MOV DX,8805
+020F       EE          OUT DX,AL
+0210       BA 01 88    MOV DX,8801
+0213       EC          IN  AL,DX      <span class="c">; read the columns</span>
+0214       E8 27 00    CALL 023E      <span class="c">; encode the column</span>
+0217       3C 08       CMP AL,08      <span class="c">; 8 = no key</span>
+0219       78 10       JS  022B       <span class="c">; a key: go and show it</span>
+021B       80 C7 08    ADD BH,08      <span class="c">; next row base</span>
+021E       80 FF 18    CMP BH,18
+0221       79 E3       JNS 0206       <span class="c">; all rows done: start again</span>
+0223       88 D8       MOV AL,BL
+0225       D0 D0       RCL AL,01      <span class="c">; next row pattern</span>
+0227       88 C3       MOV BL,AL
+0229       EB DF       JMP 020A
+022B       08 F8       OR  AL,BH      <span class="c">; DISP: code = column + row base</span>
+022D       B4 00       MOV AH,00
+022F       CD AC       INT AC         <span class="c">; show it on the kit</span>
+
+023E       08 C0       OR  AL,AL      <span class="c">; CODE: which bit is set?</span>
+0240       75 03       JNZ 0245
+0242       B0 08       MOV AL,08      <span class="c">; none: return 8</span>
+0244       C3          RET
+0245       B5 00       MOV CH,00
+0247       D0 C8       ROR AL,01      <span class="c">; shift bit into carry</span>
+0249       72 04       JC  024F
+024B       FE C5       INC CH
+024D       EB F8       JMP 0247
+024F       88 E8       MOV AL,CH      <span class="c">; column number</span>
+0251       C3          RET</pre>
+
+<h2>5. Questions for your record</h2>
+<ol><li>Why does port A read 00H when no key is pressed?</li><li>What does the CODE subroutine return when no key is pressed, and how does the main loop use that?</li><li>How many rows and columns would a 64-key keypad need? How many I/O lines does it save compared with one line per key?</li><li>Why is <code>JS</code> used after <code>CMP AL,08</code>?</li></ol>
+<footer><span>INDOORLABS · Developed at IIIT Allahabad</span><span>20-key keypad module</span></footer></body></html>

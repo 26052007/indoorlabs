@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>8255 study card</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="kicker">INDOORLABS · User manual 03</div>
+<h1>8255 study card</h1>
+<p class="lede">The 8255 programmable peripheral interface (PPI): three 8-bit ports, three modes, and the control word, with LED and switch examples for the kit.</p>
+<div class="note"><b>Status in INDOORLABS:</b> the 8255 is not simulated yet. The programs here assemble, and <code>OUT</code> and <code>IN</code> run, but nothing is connected to the ports. This card is theory for your lab record.</div>
+
+<h2>1. Ports and addresses on the kit (8255-I)</h2>
+<table><tr><th>Port</th><th>Address</th><th>A1 A0</th></tr><tr><td>Port A</td><td>8801H</td><td>0 0</td></tr><tr><td>Port B</td><td>8803H</td><td>0 1</td></tr><tr><td>Port C</td><td>8805H</td><td>1 0</td></tr><tr><td>Control register</td><td>8807H</td><td>1 1</td></tr></table>
+
+<h2>2. Mode set control word (bit 7 = 1)</h2>
+<table><tr><th>Bit</th><th>Meaning</th></tr>
+<tr><td>D7</td><td>1 = mode set (0 = bit set/reset)</td></tr>
+<tr><td>D6 D5</td><td>Group A mode: 00 = mode 0, 01 = mode 1, 1x = mode 2</td></tr>
+<tr><td>D4</td><td>Port A: 1 = input, 0 = output</td></tr>
+<tr><td>D3</td><td>Port C upper (PC7 to PC4): 1 = input, 0 = output</td></tr>
+<tr><td>D2</td><td>Group B mode: 0 = mode 0, 1 = mode 1</td></tr>
+<tr><td>D1</td><td>Port B: 1 = input, 0 = output</td></tr>
+<tr><td>D0</td><td>Port C lower (PC3 to PC0): 1 = input, 0 = output</td></tr></table>
+<h3>Common control words (mode 0)</h3>
+<table><tr><th>Word</th><th>Port A</th><th>Port B</th><th>Port C</th></tr>
+<tr><td>80H</td><td>out</td><td>out</td><td>out</td></tr><tr><td>82H</td><td>out</td><td>in</td><td>out</td></tr><tr><td>90H</td><td>in</td><td>out</td><td>out</td></tr><tr><td>92H</td><td>in</td><td>in</td><td>out</td></tr><tr><td>9BH</td><td>in</td><td>in</td><td>in</td></tr></table>
+
+<h2>3. Bit set/reset (bit 7 = 0)</h2>
+<p>Sets or clears one bit of port C without touching the others. <code>0 0 0 0 B2 B1 B0 S</code>: B2 to B0 pick the bit (0 to 7), S = 1 sets it, 0 clears it. Example: <code>MOV AL,05H</code> / <code>OUT DX,AL</code> sets PC2.</p>
+
+<h2>4. Mode summary</h2>
+<table><tr><th>Mode</th><th>Name</th><th>Use</th></tr>
+<tr><td>0</td><td>Basic I/O</td><td>Simple input or output with no handshaking. Used in the lab: LEDs, switches, keypad.</td></tr>
+<tr><td>1</td><td>Strobed I/O</td><td>Ports A and B transfer data with handshake lines on port C.</td></tr>
+<tr><td>2</td><td>Bidirectional bus</td><td>Port A is a two-way bus with handshaking (group A only).</td></tr></table>
+
+<h2>5. Example: switches on port A, LEDs on port B</h2>
+<pre>MOV DX,8807      <span class="c">; control register</span>
+MOV AL,90        <span class="c">; A = input, B = output, C = output</span>
+OUT DX,AL
+LOOP1:
+MOV DX,8801      <span class="c">; port A: read the switches</span>
+IN  AL,DX
+MOV DX,8803      <span class="c">; port B: show them on the LEDs</span>
+OUT DX,AL
+JMP LOOP1</pre>
+
+<h2>6. Questions for your record</h2>
+<ol><li>What control word makes port A output and port B input, with port C upper input and lower output?</li><li>Which control word does <code>MOV AL,90H</code> / <code>OUT DX,AL</code> write, and to which address?</li><li>Why is the control register at an odd address (8807H) on this kit?</li><li>Write the instruction pair that sets PC7 using bit set/reset.</li></ol>
+<footer><span>INDOORLABS · Developed at IIIT Allahabad</span><span>8255 study card</span></footer></body></html>

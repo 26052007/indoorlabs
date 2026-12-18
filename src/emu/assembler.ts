@@ -91,6 +91,11 @@ const ALL_MNEMONICS = new Set<string>([
   'JMP', 'CALL', 'RET', 'RETN', 'RETF', 'AAM', 'AAD', 'XLAT', 'ESC',
 ]);
 
+/** Every mnemonic, register and directive name, for editor completion. */
+export const MNEMONICS: readonly string[] = [...ALL_MNEMONICS].sort();
+export const REGISTERS: readonly string[] = [...Object.keys(REG16), ...Object.keys(REG8), ...Object.keys(SREG)];
+export const DIRECTIVE_NAMES: readonly string[] = [...DIRECTIVES].filter((d) => d !== '=');
+
 export function isMnemonic(word: string): boolean {
   return ALL_MNEMONICS.has(word.toUpperCase());
 }
@@ -634,6 +639,9 @@ function parseOperand(text: string, kinds: Map<string, AsmSymbol['kind']>): Oper
     if ((m = t.match(/^(FAR|NEAR)\s+(.*)$/i))) { if (m[1].toUpperCase() === 'FAR') far = true; else near = true; t = m[2].trim(); continue; }
     break;
   }
+
+  // A far address literal such as 1000:0200 (JMP/CALL only).
+  if (/^[^[\]:]+:[^[\]:]+$/.test(t) && !/^(ES|CS|SS|DS)\s*:/i.test(t)) return { kind: 'imm', expr: t, size, far, short, near };
 
   let seg: number | null = null;
   if ((m = t.match(/^(ES|CS|SS|DS)\s*:\s*(.*)$/i))) {

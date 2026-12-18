@@ -1,0 +1,22 @@
+{
+  "name": "INDOORLABS 8086 virtual lab",
+  "short_name": "INDOORLABS",
+  "description": "Run your 8086 microprocessor lab experiments in the browser, on a laptop or a phone. Works offline.",
+  "id": "/",
+  "start_url": "/kit",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D0D0D",
+  "theme_color": "#0D0D0D",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Trainer kit", "url": "/kit" },
+    { "name": "Pro Mode", "url": "/pro" }
+  ]
+}

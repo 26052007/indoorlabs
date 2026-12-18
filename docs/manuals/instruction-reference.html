@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>8086 instruction reference</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="kicker">INDOORLABS · User manual 04</div><h1>8086 instruction reference</h1>
+<p class="lede">A short reference to the instructions used in the lab experiments: what each does and the flags it changes. Examples use the kit's hex numbers.</p>
+<h2>Data transfer</h2><table><tr><th>Instruction</th><th>What it does</th><th>Example</th></tr>
+<tr><td>MOV d,s</td><td>Copy s to d. No flags.</td><td class="mono">MOV AX,[SI]</td></tr>
+<tr><td>XCHG d,s</td><td>Swap two operands.</td><td class="mono">XCHG AX,BX</td></tr>
+<tr><td>PUSH s / POP d</td><td>Push or pop a 16-bit word (SP changes by 2).</td><td class="mono">PUSH AX</td></tr>
+<tr><td>PUSHF / POPF</td><td>Push or pop the flags.</td><td class="mono"></td></tr>
+<tr><td>LAHF / SAHF</td><td>AH ← low flags / low flags ← AH.</td><td class="mono"></td></tr>
+<tr><td>LEA r,m</td><td>Load the offset of m into a 16-bit register.</td><td class="mono">LEA BX,[SI+4]</td></tr>
+<tr><td>LDS / LES r,m</td><td>Load a register and DS (or ES) from a 32-bit pointer.</td><td class="mono">LDS SI,[BX]</td></tr>
+<tr><td>XLAT</td><td>AL ← [BX + AL].</td><td class="mono"></td></tr>
+<tr><td>IN / OUT</td><td>Read or write a port (8-bit port number or DX).</td><td class="mono">IN AL,DX</td></tr>
+</table>
+<h2>Arithmetic</h2><table><tr><th>Instruction</th><th>What it does</th><th>Example</th></tr>
+<tr><td>ADD / ADC</td><td>Add, or add with carry. All status flags.</td><td class="mono">ADD AX,BX</td></tr>
+<tr><td>SUB / SBB</td><td>Subtract, or subtract with borrow.</td><td class="mono">SUB AL,10</td></tr>
+<tr><td>INC / DEC</td><td>Add or subtract 1. CF is not changed.</td><td class="mono">INC SI</td></tr>
+<tr><td>NEG</td><td>Two's complement. CF = 1 unless the operand was 0.</td><td class="mono">NEG AX</td></tr>
+<tr><td>CMP</td><td>Subtract without storing the result. Sets flags only.</td><td class="mono">CMP AL,08</td></tr>
+<tr><td>MUL / IMUL</td><td>Unsigned / signed multiply: AX = AL × src, or DX:AX = AX × src.</td><td class="mono">MUL BL</td></tr>
+<tr><td>DIV / IDIV</td><td>Unsigned / signed divide: AL = AX ÷ src, AH = remainder (or DX:AX ÷ src). Divide error if the quotient does not fit.</td><td class="mono">DIV CX</td></tr>
+<tr><td>CBW / CWD</td><td>Sign-extend AL into AX, or AX into DX:AX.</td><td class="mono"></td></tr>
+<tr><td>DAA / DAS</td><td>Adjust AL after packed BCD addition or subtraction.</td><td class="mono">ADD AL,BL / DAA</td></tr>
+<tr><td>AAA / AAS</td><td>Adjust AL after unpacked BCD addition or subtraction.</td><td class="mono"></td></tr>
+<tr><td>AAM / AAD</td><td>Convert AL to unpacked BCD after MUL, or AX before DIV.</td><td class="mono"></td></tr>
+</table>
+<h2>Logic, shift and rotate</h2><table><tr><th>Instruction</th><th>What it does</th><th>Example</th></tr>
+<tr><td>AND / OR / XOR</td><td>Bitwise. CF and OF are cleared.</td><td class="mono">AND AL,0F</td></tr>
+<tr><td>NOT</td><td>Invert every bit. No flags.</td><td class="mono">NOT AL</td></tr>
+<tr><td>TEST</td><td>AND without storing the result.</td><td class="mono">TEST AL,80</td></tr>
+<tr><td>SHL / SAL</td><td>Shift left; the top bit goes to CF.</td><td class="mono">SHL AX,1</td></tr>
+<tr><td>SHR</td><td>Logical shift right; zero enters at the top.</td><td class="mono">SHR AL,CL</td></tr>
+<tr><td>SAR</td><td>Arithmetic shift right; the sign bit is kept.</td><td class="mono">SAR AX,1</td></tr>
+<tr><td>ROL / ROR</td><td>Rotate left or right; the bit that leaves also goes to CF.</td><td class="mono">ROL DH,1</td></tr>
+<tr><td>RCL / RCR</td><td>Rotate through the carry flag (9 or 17 bits).</td><td class="mono">RCL AL,1</td></tr>
+</table>
+<h2>Control transfer</h2><table><tr><th>Instruction</th><th>What it does</th><th>Example</th></tr>
+<tr><td>JMP</td><td>Jump. A short jump reaches −128 to +127 bytes; near reaches the segment; far is seg:off.</td><td class="mono">JMP 0206</td></tr>
+<tr><td>CALL / RET</td><td>Call a procedure and return. RETF for far calls.</td><td class="mono">CALL 023E</td></tr>
+<tr><td>Jcc</td><td>Conditional jump. See the table below.</td><td class="mono">JNZ 0245</td></tr>
+<tr><td>LOOP / LOOPE / LOOPNE</td><td>CX ← CX − 1, then jump if CX ≠ 0 (and ZF for LOOPE/LOOPNE).</td><td class="mono">LOOP 0110</td></tr>
+<tr><td>JCXZ</td><td>Jump if CX = 0.</td><td class="mono"></td></tr>
+<tr><td>INT n / INTO / IRET</td><td>Software interrupt, interrupt on overflow, return from interrupt.</td><td class="mono">INT 03</td></tr>
+</table>
+<h2>String and flags</h2><table><tr><th>Instruction</th><th>What it does</th><th>Example</th></tr>
+<tr><td>MOVSB / MOVSW</td><td>[ES:DI] ← [DS:SI], then SI and DI move by the direction flag.</td><td class="mono"></td></tr>
+<tr><td>CMPSB / SCASB</td><td>Compare strings, or AL with [ES:DI].</td><td class="mono"></td></tr>
+<tr><td>LODSB / STOSB</td><td>AL ← [DS:SI] or [ES:DI] ← AL.</td><td class="mono"></td></tr>
+<tr><td>REP / REPE / REPNE</td><td>Repeat the following string instruction CX times (or while ZF matches).</td><td class="mono">REP MOVSB</td></tr>
+<tr><td>CLC STC CMC</td><td>Clear, set or complement CF.</td><td class="mono"></td></tr>
+<tr><td>CLD STD</td><td>Clear or set the direction flag.</td><td class="mono"></td></tr>
+<tr><td>CLI STI</td><td>Disable or enable maskable interrupts.</td><td class="mono"></td></tr>
+<tr><td>HLT / NOP</td><td>Halt until reset or interrupt; do nothing.</td><td class="mono"></td></tr>
+</table>
+<h2>Flags</h2><table><tr><th>Flag</th><th>Set when</th></tr>
+<tr><td>CF carry</td><td>An unsigned result does not fit, or a bit was shifted out.</td></tr>
+<tr><td>PF parity</td><td>The low byte of the result has an even number of 1 bits.</td></tr>
+<tr><td>AF auxiliary</td><td>A carry out of bit 3 (used by BCD adjust).</td></tr>
+<tr><td>ZF zero</td><td>The result is 0.</td></tr>
+<tr><td>SF sign</td><td>The top bit of the result is 1.</td></tr>
+<tr><td>OF overflow</td><td>A signed result does not fit.</td></tr>
+<tr><td>TF trap</td><td>Single-step mode: an interrupt after every instruction.</td></tr>
+<tr><td>IF interrupt</td><td>Maskable interrupts are enabled.</td></tr>
+<tr><td>DF direction</td><td>String instructions move down (1) or up (0).</td></tr></table>
+<h2>Conditional jumps</h2><table><tr><th>Jump</th><th>Condition</th><th>Meaning</th></tr>
+<tr><td>JZ / JE</td><td>ZF = 1</td><td>equal, or zero</td></tr><tr><td>JNZ / JNE</td><td>ZF = 0</td><td>not equal</td></tr>
+<tr><td>JC / JB</td><td>CF = 1</td><td>below (unsigned)</td></tr><tr><td>JNC / JAE</td><td>CF = 0</td><td>above or equal (unsigned)</td></tr>
+<tr><td>JA</td><td>CF = 0 and ZF = 0</td><td>above (unsigned)</td></tr><tr><td>JBE</td><td>CF = 1 or ZF = 1</td><td>below or equal (unsigned)</td></tr>
+<tr><td>JS / JNS</td><td>SF = 1 / 0</td><td>negative / positive</td></tr>
+<tr><td>JO / JNO</td><td>OF = 1 / 0</td><td>overflow / no overflow</td></tr>
+<tr><td>JP / JNP</td><td>PF = 1 / 0</td><td>parity even / odd</td></tr>
+<tr><td>JL</td><td>SF ≠ OF</td><td>less (signed)</td></tr><tr><td>JGE</td><td>SF = OF</td><td>greater or equal (signed)</td></tr>
+<tr><td>JLE</td><td>ZF = 1 or SF ≠ OF</td><td>less or equal (signed)</td></tr><tr><td>JG</td><td>ZF = 0 and SF = OF</td><td>greater (signed)</td></tr></table>
+<h2>Addressing modes</h2><table><tr><th>Mode</th><th>Example</th></tr>
+<tr><td>Register</td><td>MOV AX,BX</td></tr><tr><td>Immediate</td><td>MOV AX,1234</td></tr><tr><td>Direct</td><td>MOV AL,[5000]</td></tr>
+<tr><td>Register indirect</td><td>MOV AL,[SI]  ([BX], [DI] also)</td></tr><tr><td>Based or indexed</td><td>MOV AL,[BX+4]</td></tr>
+<tr><td>Based indexed</td><td>MOV AL,[BX+SI+4]</td></tr></table>
+<p>Memory operands use DS by default, or SS when BP is the base. A segment override (<code>ES:[BX]</code>) changes that. The physical address is segment × 10H + offset.</p>
+<footer><span>INDOORLABS · Developed at IIIT Allahabad</span><span>8086 instruction reference</span></footer></body></html>

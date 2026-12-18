@@ -22,7 +22,35 @@ Phase 1, the emulator core, is done:
   their inputs and expected results.
 - `docs/kit-reference.md`: notes on the real ET-8086-AD-LCD kit.
 
-The IDE, Traditional kit mode, landing page and Learn hub come next.
+Phase 2, Pro Mode (`/pro`), is done:
+
+- CodeMirror editor with 8086 colours, completion, live error squiggles and
+  click-to-set breakpoints (or F9).
+- Runs in a Web Worker (`src/emu/worker.ts`) so endless loops never freeze the page;
+  Stop works mid-run and a 5,000,000-instruction watchdog pauses stuck programs.
+- 20×4 kit-style LCD, registers (click to edit), flags, and a memory viewer with
+  editable bytes. Changes from the last step or run are highlighted.
+- Run (F5), Step (F10), Step back (Shift+F10, up to 20,000 steps), Reset.
+- All lab-manual programs one click away; programs save in the browser and
+  open/save as `.asm` files.
+- Phone layout with Code / Registers / Memory tabs and an instruction shortcut bar.
+
+Phase 3, Traditional kit mode (`/kit`), is done:
+
+- A kit monitor (`src/emu/monitor.ts`) on a 20×4 LCD with the `ET-86LCD` prompt:
+  `A` assemble, `U` unassemble, `D` dump, `E` edit memory, `R` registers, `G` go, `T` trace.
+  Numbers are hex, like the real kit. `INT AC`, `INT AE` and `INT AB` show values like the manual's programs expect.
+- A board drawn after the ET-8086-AD-LCD, with working RESET and STEP keys.
+- PC keyboard input (F9 RESET, F8 STEP); on phones a kit-style keypad plus the phone's own keyboard.
+- A disassembler (`src/emu/disassembler.ts`), checked by round-tripping 40,000 random encodings
+  through the assembler and against the CPU's own instruction lengths.
+- Load a lab program into the kit from the picker, or press "Run on kit" in Pro Mode.
+
+Phase 4 is the landing page (`/`). Phase 5 adds the four downloadable PDF manuals
+(`public/manuals`, sources in `docs/manuals`), an installable PWA, and offline support
+(`scripts/build-sw.cjs` precaches the whole export). See `docs/deploy.md` for Cloudflare Pages.
+
+The Learn hub, a simulated 8255 and keypad, and sound come next.
 
 ## Commands
 

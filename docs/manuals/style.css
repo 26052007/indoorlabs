@@ -1,0 +1,19 @@
+@page { size: A4; margin: 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.5 "Hanken Grotesk", system-ui, sans-serif; color: #111; margin: 0; }
+h1 { font-size: 26pt; line-height: 1; letter-spacing: -0.03em; margin: 0 0 4pt; }
+h2 { font-size: 14pt; margin: 20pt 0 6pt; padding-top: 8pt; border-top: 1.5pt solid #111; letter-spacing: -0.01em; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; }
+.kicker { font: 600 8.5pt "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: #B83A00; margin-bottom: 8pt; }
+.lede { font-size: 12pt; color: #333; max-width: 150mm; margin: 6pt 0 14pt; }
+code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+code { background: #eee; padding: 0 3pt; border-radius: 2pt; font-size: 9.5pt; }
+pre { background: #111; color: #eee; padding: 8pt 10pt; border-radius: 4pt; font-size: 9pt; line-height: 1.5; overflow: hidden; white-space: pre-wrap; page-break-inside: avoid; }
+pre .c { color: #8a8a82; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { text-align: left; font: 600 8pt "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1.5pt solid #111; padding: 4pt 6pt 4pt 0; }
+td { border-bottom: .5pt solid #bbb; padding: 4pt 6pt 4pt 0; vertical-align: top; }
+td:first-child { white-space: nowrap; font-family: "JetBrains Mono", monospace; font-size: 9pt; }
+.note { border-left: 3pt solid #FF5500; background: #fff4ee; padding: 6pt 10pt; margin: 8pt 0; page-break-inside: avoid; }
+footer { margin-top: 24pt; padding-top: 6pt; border-top: .5pt solid #999; font: 8pt "JetBrains Mono", monospace; color: #666; display: flex; justify-content: space-between; }
