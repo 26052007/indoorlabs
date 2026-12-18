@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { KitBoard } from '../kit/KitBoard';
 import { plainScreen } from '../kit/kitScript';
 import { loadSoundPref, playKey } from '@/audio/keysound';
+import { ScrollCue } from '../ScrollCue';
 
 const SEEN_KEY = 'indoorlabs.learn.seen';
 
@@ -95,20 +96,23 @@ export function LearnIntro() {
       <p aria-hidden="true" data-go={go} className="learn-word pointer-events-none absolute inset-x-0 top-[6%] select-none text-center font-display text-[clamp(120px,27vw,420px)] font-extrabold leading-[.8] tracking-[-0.06em] text-[#DCDCD5]">
         LEARN
       </p>
-      <div data-go={go} className="learn-zoom relative z-10 w-full max-w-[920px]">
-        <KitBoard screen={plainScreen(['ET-86LCD', '>'], { row: 1, col: 1 })} onReset={() => undefined} onStep={() => undefined} focused={false} />
+      <div className="relative z-10 w-full max-w-[920px]">
+        {/* Narrower screens: a pill above the board's corner. Wide ones: a round button beside it. */}
+        <div data-go={go} className="learn-fade mb-3 flex justify-end xl:hidden">
+          <ScrollCue href="#layers" variant="pill" />
+        </div>
+        <div data-go={go} className="learn-zoom">
+          <KitBoard screen={plainScreen(['ET-86LCD', '>'], { row: 1, col: 1 })} onReset={() => undefined} onStep={() => undefined} focused={false} />
+        </div>
+        <div data-go={go} className="learn-fade absolute left-full top-[16%] ml-4 hidden xl:block">
+          <ScrollCue href="#layers" variant="ring" />
+        </div>
       </div>
-      <div data-go={go} className="learn-fade relative z-10 mt-8 flex max-w-[760px] flex-col items-center gap-5 text-center">
+      <div data-go={go} className="learn-fade relative z-10 mt-8 flex max-w-[760px] flex-col items-center gap-3 text-center">
         <h1 className="font-display text-[clamp(30px,4.4vw,58px)] font-extrabold leading-[.95] tracking-[-0.045em]">
           Learn the 8086 <span className="text-[#B83A00]">by poking it.</span>
         </h1>
         <p className="max-w-[560px] text-[17px] leading-relaxed text-[#3A3A36]">Take the kit apart, then add two numbers on it, one key at a time. Just scroll.</p>
-        <a href="#layers" className="scroll-cue flex items-center gap-2 rounded-full border border-[#0D0D0D] px-5 py-2.5 text-[14px] font-semibold transition-colors hover:bg-[#0D0D0D] hover:text-[#EAEAE6]">
-          Scroll down
-          <svg className="scroll-cue-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 4v16M5 13l7 7 7-7" />
-          </svg>
-        </a>
       </div>
     </section>
   );
