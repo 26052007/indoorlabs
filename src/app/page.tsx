@@ -66,7 +66,7 @@ export default function Home() {
             <span>8086 virtual lab · runs in your browser</span>
             <span>Free · no sign-up</span>
           </div>
-          <h1 className="hero-rise mt-7 select-none text-center font-display text-[clamp(64px,15.5vw,236px)] font-extrabold leading-[.82] tracking-[-0.055em]">INDOORLABS</h1>
+          <h1 className="hero-rise mt-7 select-none text-center font-display text-[clamp(32px,calc((100vw-40px)/6.15),236px)] lg:text-[clamp(32px,calc((100vw-64px)/6.15),236px)] font-extrabold leading-[.82] tracking-[-0.055em]">INDOORLABS</h1>
           <div className="mx-auto mt-10 max-w-[1000px] lg:mt-14">
             <HeroStage />
           </div>
@@ -178,7 +178,7 @@ export default function Home() {
       </main>
 
       {/* ---------------------------------------------------------- footer */}
-      <footer id="contact" className="rounded-t-[32px] bg-[#0D0D0D] px-5 pb-8 pt-16 text-[#EAEAE6] lg:px-8">
+      <footer id="contact" className="rounded-t-[32px] bg-[#0D0D0D] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-16 text-[#EAEAE6] lg:px-8">
         <div className="mx-auto flex max-w-[1320px] flex-col gap-12">
           <div className="flex flex-wrap justify-between gap-10">
             <div className="max-w-[440px]">
@@ -201,7 +201,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <p aria-hidden="true" className="select-none font-display text-[clamp(56px,13vw,200px)] font-extrabold leading-[.8] tracking-[-0.06em] text-[#1C1C1C]">INDOORLABS</p>
+          <p aria-hidden="true" className="select-none font-display text-[clamp(32px,13vw,200px)] font-extrabold leading-[.8] tracking-[-0.06em] text-[#1C1C1C]">INDOORLABS</p>
           <div className="flex flex-wrap justify-between gap-3 font-mono text-[12px] text-[#8C8C84]">
             <span>© 2026 INDOORLABS · Sudhanshu Kalekinge</span>
             <span>IIIT Allahabad</span>

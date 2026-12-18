@@ -18,6 +18,9 @@
 }
 
 body {
+  /* Keep content out from under the notch when a phone is turned sideways */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   background: var(--bg-canvas);
   color: var(--ink-primary);
 }

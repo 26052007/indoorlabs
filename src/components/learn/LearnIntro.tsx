@@ -93,7 +93,7 @@ export function LearnIntro() {
   return (
     <section id="top" className="relative flex min-h-[calc(100dvh-62px)] flex-col items-center justify-center overflow-hidden px-5 pb-8 pt-6 lg:px-8">
       {phase === 'loading' && <Loader onDone={done} />}
-      <p aria-hidden="true" data-go={go} className="learn-word pointer-events-none absolute inset-x-0 top-[6%] select-none text-center font-display text-[clamp(120px,27vw,420px)] font-extrabold leading-[.8] tracking-[-0.06em] text-[#DCDCD5]">
+      <p aria-hidden="true" data-go={go} className="learn-word pointer-events-none absolute inset-x-0 top-[6%] select-none text-center font-display text-[clamp(64px,27vw,420px)] font-extrabold leading-[.8] tracking-[-0.06em] text-[#DCDCD5]">
         LEARN
       </p>
       <div className="relative z-10 w-full max-w-[920px]">
