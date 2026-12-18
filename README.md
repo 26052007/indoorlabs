@@ -50,7 +50,7 @@ Phase 4 is the landing page (`/`). Phase 5 adds the four downloadable PDF manual
 (`public/manuals`, sources in `docs/manuals`), an installable PWA, and offline support
 (`scripts/build-sw.cjs` precaches the whole export). See `docs/deploy.md` for Cloudflare Pages.
 
-The Learn hub, a simulated 8255 and keypad, and sound come next.
+Phase 6 adds the Learn hub (`/learn`), a simulated 8255 (mode 0) with the ET-KB keypad and an LED/switch board in Traditional Mode (Experiment 7), and optional mechanical-keyboard sound with a mute toggle.
 
 ## Commands
 

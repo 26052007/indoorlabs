@@ -2,7 +2,7 @@
 <div class="kicker">INDOORLABS · User manual 02</div>
 <h1>20-key keypad module (ET-KB)</h1>
 <p class="lede">How the ET-KB keypad is wired to the 8255 on the kit, how its scan program finds a pressed key, and a line-by-line walkthrough of the program in the keyboard interface manual.</p>
-<div class="note"><b>Status in INDOORLABS:</b> the 8255 and the ET-KB keypad hardware are not simulated yet, so the scan program assembles and runs, but reads no real key presses. This manual explains the theory for your lab record. A simulated 8255 is planned.</div>
+<div class="note"><b>In INDOORLABS:</b> the keypad is simulated. In Traditional Mode, open <b>Boards on J1</b> beside the kit, choose <b>ET-KB keypad</b>, and press and hold a key while your scan program runs. Experiment 7 has a ready scan program that shows the key code in the DATA field. The simulation covers the 3 × 8 matrix, with key codes 00H to 13H for the 20 keys.</div>
 
 <h2>1. The idea: a key matrix</h2>
 <p>Twenty keys are wired in a matrix of <b>3 rows by 8 columns</b>, using 11 lines instead of 20. Each key joins one row to one column. The microprocessor does not wait for an interrupt. It <b>scans</b>:</p>

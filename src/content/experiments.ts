@@ -25,6 +25,8 @@ export interface Program {
   code: string;
   inputs: MemoryInit[];
   expect: Expectation;
+  /** Needs the kit's 8255 and boards, so it only runs on the kit and loops until RESET. */
+  kitOnly?: boolean;
 }
 
 export interface Experiment {
@@ -361,3 +363,89 @@ INT 03H`,
     ],
   },
 ];
+
+/**
+ * Extra lab beyond the six in the manual: interfacing the 8255 with the
+ * ET-KB keypad and an LED/switch board. These need the kit's peripherals,
+ * so they run on the kit only, and they loop until RESET.
+ */
+export const INTERFACING: Experiment = {
+  number: 7,
+  title: 'Interfacing with the 8255: switches, LEDs and the ET-KB keypad',
+  aim: 'Program the 8255 (8255-I on the kit, ports 8801H to 8807H) and use it to read switches, drive LEDs, and scan a 20-key matrix keypad.',
+  programs: [
+    {
+      id: 'exp7-switches-leds',
+      title: 'Switches to LEDs',
+      summary: 'Port A reads eight switches and port B shows them on eight LEDs. Select "LEDs & switches" under Modules, run with G, and flip the switches.',
+      kitOnly: true,
+      code: `; 8255-I: port A = input (switches), port B = output (LEDs)
+MOV DX, 8807H     ; control register
+MOV AL, 90H       ; mode 0, A in, B out, C out
+OUT DX, AL
+AGAIN:
+MOV DX, 8801H     ; port A
+IN AL, DX         ; read the switches
+MOV DX, 8803H     ; port B
+OUT DX, AL        ; show them on the LEDs
+JMP AGAIN`,
+      inputs: [],
+      expect: {},
+    },
+    {
+      id: 'exp7-keypad',
+      title: 'Show the key code of the ET-KB keypad',
+      summary: 'Scans the 3 × 8 key matrix through ports C and A and shows the key code (00H to 13H) in the DATA field with INT AC. Select "Keypad" under Modules, run with G, and press keys.',
+      kitOnly: true,
+      code: `; Keypad scan, from the ET-KB interface manual
+MOV DX, 8807H
+MOV AL, 90H       ; A in (columns), C out (rows)
+OUT DX, AL
+INIT:
+MOV BH, 00H       ; row base
+MOV BL, 01H       ; row pattern: PC0 high
+SCAN:
+MOV AL, BL
+MOV DX, 8805H
+OUT DX, AL        ; drive one row
+MOV DX, 8801H
+IN AL, DX         ; read the columns
+CALL ENCODE       ; column number, or 8 if no key
+CMP AL, 08H
+JS DISP           ; a key was found
+ADD BH, 08H       ; next row base
+CMP BH, 18H
+JNS INIT          ; all three rows done: start again
+MOV AL, BL
+RCL AL, 1         ; next row pattern
+MOV BL, AL
+JMP SCAN
+DISP:
+OR AL, BH         ; key code = column + row base
+MOV AH, 00H
+INT 0ACH          ; show AL in the DATA field
+INT 0ABH          ; short delay
+JMP INIT
+ENCODE:
+OR AL, AL
+JNZ FOUND
+MOV AL, 08H
+RET
+FOUND:
+MOV CH, 00H
+NEXT:
+ROR AL, 1
+JC DONE
+INC CH
+JMP NEXT
+DONE:
+MOV AL, CH
+RET`,
+      inputs: [],
+      expect: {},
+    },
+  ],
+};
+
+/** Everything the lab pickers list. */
+export const ALL_EXPERIMENTS: Experiment[] = [...EXPERIMENTS, INTERFACING];

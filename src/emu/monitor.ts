@@ -1,5 +1,6 @@
 import { assembleOne } from './assembler';
 import { disassembleAt } from './disassembler';
+import { Peripherals, type IoView, type ModuleId } from './ppi';
 import { CPU8086, CS, DS, ES, SS, SP, REG16_NAMES, SEG_NAMES, physicalAddress, CF, PF, AF, ZF, SF, TF, IF, DF, OF } from './cpu';
 
 /**
@@ -51,6 +52,8 @@ export interface KitScreen {
   instructions: number;
   /** The full assembler message behind a short LCD error, for the help line under the board. */
   detail: string | null;
+  /** The 8255-I and whatever board is plugged into it. */
+  io: IoView;
 }
 
 const h2 = (v: number) => (v & 0xff).toString(16).toUpperCase().padStart(2, '0');
@@ -66,6 +69,7 @@ function wrap(line: string): string[] {
 
 export class KitMonitor {
   readonly cpu = new CPU8086();
+  readonly periph = new Peripherals();
   private lines: string[] = [];
   private input = '';
   private mode: Mode = { kind: 'prompt' };
@@ -82,6 +86,10 @@ export class KitMonitor {
 
   constructor() {
     this.cpu.interruptHook = (cpu, vector, kind) => this.service(cpu, vector, kind);
+    this.cpu.io = {
+      read: (port) => this.periph.read(port),
+      write: (port, value) => this.periph.write(port, value),
+    };
     this.reset();
   }
 
@@ -90,6 +98,7 @@ export class KitMonitor {
   /** The RESET key: registers back to their defaults, memory kept, monitor restarts. */
   reset(): void {
     const cpu = this.cpu;
+    this.periph.reset();
     cpu.reset();
     cpu.sregs[CS] = 0x1000;
     cpu.ip = 0x0100;
@@ -103,6 +112,18 @@ export class KitMonitor {
     this.addrField = null;
     this.dataField = null;
     this.stopMessage = null;
+  }
+
+  setModule(m: ModuleId): void {
+    this.periph.setModule(m);
+  }
+
+  setKey(code: number, down: boolean): void {
+    this.periph.setKey(code, down);
+  }
+
+  setSwitches(v: number): void {
+    this.periph.setSwitches(v);
   }
 
   /** Print a line above the prompt (used when a program arrives from Pro Mode). */
@@ -170,6 +191,7 @@ export class KitMonitor {
       mode: this.mode.kind,
       instructions: this.cpu.instructionCount,
       detail: this.detail,
+      io: this.periph.view(),
     };
   }
 

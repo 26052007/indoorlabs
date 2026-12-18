@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { KitMonitor, type KitScreen } from './monitor';
+import type { ModuleId } from './ppi';
 
 /** Messages from the kit page to the kit worker. */
 export type KitRequest =
@@ -7,6 +8,9 @@ export type KitRequest =
   | { type: 'text'; text: string }
   | { type: 'step' }
   | { type: 'reset' }
+  | { type: 'module'; module: ModuleId }
+  | { type: 'pin'; key: number; down: boolean }
+  | { type: 'switches'; value: number }
   | { type: 'load'; chunks: { segment: number; offset: number; bytes: number[] }[]; cs: number; ip: number };
 
 export type KitResponse = { type: 'screen'; screen: KitScreen };
@@ -55,6 +59,15 @@ addEventListener('message', (e: MessageEvent<KitRequest>) => {
       return post();
     case 'reset':
       kit.reset();
+      return post();
+    case 'module':
+      kit.setModule(m.module);
+      return post();
+    case 'pin':
+      kit.setKey(m.key, m.down);
+      return post();
+    case 'switches':
+      kit.setSwitches(m.value);
       return post();
     case 'load':
       for (const c of m.chunks) kit.load(c.segment, c.offset, c.bytes);

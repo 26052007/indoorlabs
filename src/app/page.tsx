@@ -17,7 +17,7 @@ const MANUALS = [
 const MODES = [
   { n: '01', title: 'Pro Mode', href: '/pro', body: 'A modern 8086 editor: live registers, flags and memory, breakpoints, and a debugger that steps back.', dark: true },
   { n: '02', title: 'Traditional Mode', href: '/kit', body: 'The kit as in your lab: a 20×4 LCD, RESET and STEP keys, and the monitor you type commands into.', dark: false },
-  { n: '03', title: 'Learn', href: null, body: 'BIU and EU, segment addressing, flags and the 40-pin chip, as things you can poke. Coming soon.', dark: false },
+  { n: '03', title: 'Learn', href: '/learn', body: 'BIU and EU, segment addressing, flags and the 8255, as things you can poke.', dark: false },
 ] as const;
 
 function Mark() {
@@ -37,7 +37,7 @@ function Mark() {
 
 export default function Home() {
   return (
-    <div className="bg-[#EAEAE6] text-[#0D0D0D]">
+    <div className="overflow-x-clip bg-[#EAEAE6] text-[#0D0D0D]">
       {/* ------------------------------------------------------------ nav */}
       <header className="sticky top-0 z-20 border-b border-[#D4D4CC] bg-[#EAEAE6]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1320px] items-center gap-6 px-5 py-3.5 lg:px-8">
@@ -47,6 +47,7 @@ export default function Home() {
           </a>
           <nav className="ml-auto hidden items-center gap-7 text-[15px] md:flex" aria-label="Main">
             <a href="#modes" className="hover:text-[#B83A00]">Start coding</a>
+            <Link href="/learn" className="hover:text-[#B83A00]">Learn</Link>
             <a href="#experiments" className="hover:text-[#B83A00]">Experiments</a>
             <a href="#manuals" className="hover:text-[#B83A00]">Manuals</a>
             <a href="#about" className="hover:text-[#B83A00]">About</a>
@@ -95,16 +96,14 @@ export default function Home() {
                   <span className={`font-mono text-[13px] ${m.dark ? 'text-[#FF7A3D]' : ''}`}>{m.n}</span>
                   <span className="min-w-[240px] flex-1 font-display text-[clamp(30px,3.4vw,48px)] font-bold tracking-[-0.03em]">{m.title}</span>
                   <span className={`max-w-[400px] text-[16px] leading-snug ${m.dark ? 'text-[#BDBDB5]' : 'text-[#3A3A36]'}`}>{m.body}</span>
-                  {m.href && <span aria-hidden="true" className="text-2xl transition-transform group-hover:translate-x-1.5">→</span>}
+                  <span aria-hidden="true" className="text-2xl transition-transform group-hover:translate-x-1.5">→</span>
                 </>
               );
               const cls = `group flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[14px] px-6 py-6 transition-colors ${m.dark ? 'bg-[#0D0D0D] text-[#EAEAE6]' : 'border-b border-[#C9C9C0]'}`;
-              return m.href ? (
+              return (
                 <Link key={m.n} href={m.href} className={`${cls} ${m.dark ? '' : 'hover:bg-[#0D0D0D] hover:text-[#EAEAE6]'}`}>
                   {inner}
                 </Link>
-              ) : (
-                <div key={m.n} className={`${cls} opacity-70`}>{inner}</div>
               );
             })}
           </div>
@@ -120,7 +119,7 @@ export default function Home() {
                   <br />
                   <span className="text-[#FF5500]">preloaded.</span>
                 </h2>
-                <p className="max-w-[380px] text-[17px] leading-relaxed text-[#A8A8A0]">All six experiments from the MPIP manual, with the sample data and the answers it expects.</p>
+                <p className="max-w-[380px] text-[17px] leading-relaxed text-[#A8A8A0]">All six experiments from the MPIP manual, with the sample data and the answers it expects. Plus a seventh for the kit: the 8255 with a keypad and LEDs.</p>
               </div>
             </Reveal>
             <ExperimentList />
@@ -191,6 +190,7 @@ export default function Home() {
               <div className="flex flex-col">
                 <Link href="/pro" className="hover:text-[#FF7A3D]">Pro Mode</Link>
                 <Link href="/kit" className="hover:text-[#FF7A3D]">Traditional Mode</Link>
+                <Link href="/learn" className="hover:text-[#FF7A3D]">Learn</Link>
                 <a href="#experiments" className="hover:text-[#FF7A3D]">Experiments</a>
                 <a href="#manuals" className="hover:text-[#FF7A3D]">Manuals</a>
               </div>

@@ -63,3 +63,17 @@ be documented in the downloadable user manual.
 | 16 × 2 green LCD | 20 × 4 yellow-green LCD | Match the real kit |
 | INT key | RESET and STEP keys | Match the real kit |
 | On-board hex keypad | PC keyboard | PC keyboard on desktop, kit-style keypad on phones |
+
+## Simulated peripherals (phase 6)
+
+`src/emu/ppi.ts` models the 8255-I in mode 0 only (modes 1 and 2 are not simulated). Reading
+port A, B or C returns the pin level for input halves and the output latch for output halves.
+Writing a mode word clears all three latches, as on the real chip. A module is attached to J1
+at a time:
+
+- **ET-KB keypad**: 20 keys, code = row × 8 + column (00H to 13H). A key reads back on its
+  PA column bit when its row line (PC0 to PC2) is driven high. With nothing pressed, port A reads 00H.
+- **LEDs and switches**: 8 LEDs show port B, 8 switches feed port A.
+
+Sound (`src/audio/keysound.ts`) is synthesised with Web Audio, so there are no audio files. It
+is muted by default; the choice is stored in `localStorage` under `indoorlabs.sound`.
