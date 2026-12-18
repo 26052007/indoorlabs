@@ -6,7 +6,8 @@ import { assemble } from '@/emu/assembler';
 import { KIT_HANDOFF_KEY } from '../kit/useKit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyBinding } from '@codemirror/view';
-import { EXPERIMENTS, type MemoryInit, type Program } from '@/content/experiments';
+import { ALL_EXPERIMENTS, EXPERIMENTS, type MemoryInit, type Program } from '@/content/experiments';
+import { Modules } from '../kit/Modules';
 import { Editor, type EditorHandle } from './Editor';
 import { Flags, Lcd, Memory, Registers } from './Panels';
 import { useEmulator } from './useEmulator';
@@ -26,10 +27,10 @@ const fromProgram = (p: Program): Saved => ({ name: `${p.id}.asm`, source: p.cod
 
 const CHIPS = ['MOV', 'ADD', 'SUB', 'INC', 'DEC', 'CMP', 'JNZ', 'JMP', 'LOOP', 'INT 03H', ',', '[', ']', 'H', ':', 'AX', 'BX', 'CX', 'DX', 'AL', 'SI', 'DI', ';'];
 
-type Tab = 'code' | 'registers' | 'memory';
+type Tab = 'code' | 'registers' | 'memory' | 'boards';
 
 function findProgram(id: string | null): Program | null {
-  for (const e of EXPERIMENTS) for (const p of e.programs) if (p.id === id) return p;
+  for (const e of ALL_EXPERIMENTS) for (const p of e.programs) if (p.id === id) return p;
   return null;
 }
 
@@ -244,7 +245,7 @@ export default function ProIDE() {
         </div>
 
         <div className="flex gap-1.5 lg:hidden" role="tablist" aria-label="Panels">
-          {(['code', 'registers', 'memory'] as Tab[]).map((t) => (
+          {(['code', 'registers', 'memory', 'boards'] as Tab[]).map((t) => (
             <button
               key={t}
               role="tab"
@@ -339,6 +340,15 @@ export default function ProIDE() {
                     setFile((f) => ({ ...f, inputs: [...f.inputs, { segment, offset, bytes: [byte] }] }));
                     send({ type: 'poke', segment, offset, bytes: [byte] });
                   }}
+                />
+              </div>
+              <div className={`flex-col lg:flex ${tab === 'boards' ? 'flex' : 'hidden'}`}>
+                <Modules
+                  io={view.io}
+                  onModule={(module) => send({ type: 'module', module })}
+                  onKey={(code, down) => send({ type: 'pin', key: code, down })}
+                  onSwitches={(value) => send({ type: 'switches', value })}
+                  onTap={() => undefined}
                 />
               </div>
               {program && (

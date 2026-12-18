@@ -134,3 +134,35 @@ body {
 .reveal-in { opacity: 1; transform: none; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { opacity: 1; transform: none; } }
+
+.scroll-cue-arrow { animation: cue-bob 1.6s ease-in-out infinite; }
+@keyframes cue-bob { 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue-arrow { animation: none; } }
+
+/* ------------------------------------------------------------------ learn */
+.xv-scene { perspective: 2200px; container-type: inline-size; }
+.xv-stack {
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--e) * 56deg)) rotateZ(calc(var(--e) * -32deg)) scale(calc(1 - var(--e) * 0.16));
+  will-change: transform;
+}
+.xv-layer {
+  position: absolute;
+  inset: 0;
+  /* --k is the layer's height above the bottom one: 4 is the display, 0 the enclosure. */
+  transform: translateZ(calc(var(--k) * 0.35cqw + var(--e) * var(--k) * 9.5cqw));
+  transition: opacity 0.35s;
+}
+.learn-zoom { transform: scale(3.6); transform-origin: 18% 56%; }
+.learn-zoom[data-go='true'] { animation: learn-zoom 2.1s cubic-bezier(0.2, 0.75, 0.1, 1) forwards; }
+@keyframes learn-zoom { to { transform: none; } }
+.learn-word { opacity: 0; transform: translateY(18%); }
+.learn-word[data-go='true'] { animation: learn-word 1.5s 0.5s cubic-bezier(0.2, 0.7, 0, 1) forwards; }
+@keyframes learn-word { to { opacity: 1; transform: none; } }
+.learn-fade { opacity: 0; }
+.learn-fade[data-go='true'] { animation: learn-fade 0.9s 1.8s ease forwards; }
+@keyframes learn-fade { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .learn-zoom, .learn-zoom[data-go='true'] { animation: none; transform: none; }
+  .learn-word, .learn-word[data-go='true'], .learn-fade, .learn-fade[data-go='true'] { animation: none; opacity: 1; transform: none; }
+}

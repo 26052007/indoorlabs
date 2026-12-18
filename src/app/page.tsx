@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { HeroBoard } from '@/components/landing/HeroBoard';
+import { HeroStage } from '@/components/landing/HeroStage';
 import { ExperimentList } from '@/components/landing/ExperimentList';
 import { Reveal } from '@/components/landing/Reveal';
 
@@ -68,7 +68,7 @@ export default function Home() {
           </div>
           <h1 className="hero-rise mt-7 select-none text-center font-display text-[clamp(64px,15.5vw,236px)] font-extrabold leading-[.82] tracking-[-0.055em]">INDOORLABS</h1>
           <div className="mx-auto mt-10 max-w-[1000px] lg:mt-14">
-            <HeroBoard />
+            <HeroStage />
           </div>
           <div className="mx-auto mt-12 flex max-w-[1320px] flex-wrap items-end justify-between gap-8">
             <p className="max-w-[560px] font-display text-[clamp(34px,3.6vw,52px)] font-bold leading-none tracking-[-0.035em]">

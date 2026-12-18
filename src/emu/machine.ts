@@ -1,5 +1,6 @@
 import { CPU8086, CS, DS, ES, SS, SP, physicalAddress } from './cpu';
 import type { AsmResult } from './assembler';
+import { Peripherals } from './ppi';
 
 export type StopReason = 'breakpoint' | 'halted' | 'limit' | 'stopped' | 'error';
 
@@ -30,9 +31,28 @@ export const KIT_DEFAULTS: MachineDefaults = { ds: 0x0000, es: 0x0000, ss: 0x000
 export class Machine {
   readonly cpu = new CPU8086();
   private stop: { reason: StopReason; message?: string } | null = null;
+  /** What the program last showed with INT AE (address field) and INT AC (data field), as on the kit's LCD. */
+  addrField: number | null = null;
+  dataField: number | null = null;
+  /** True once the program has used a port. Such programs (waiting for keys or switches) are meant to loop, so the stuck-loop watchdog leaves them alone. */
+  ioTouched = false;
 
-  constructor() {
+  /** `periph` is the 8255 and its boards; the session owns it so a board stays selected across reloads. */
+  constructor(readonly periph: Peripherals = new Peripherals()) {
+    this.cpu.io = {
+      read: (port) => ((this.ioTouched = true), this.periph.read(port)),
+      write: (port, value) => {
+        this.ioTouched = true;
+        this.periph.write(port, value);
+      },
+    };
     this.cpu.interruptHook = (cpu, vector, kind) => {
+      // The same monitor services the kit offers, so every program runs in both modes.
+      if (kind === 'software') {
+        if (vector === 0xac) return ((this.dataField = cpu.regs[0] & 0xff), true);
+        if (vector === 0xae) return ((this.addrField = cpu.regs[0]), true);
+        if (vector === 0xab) return true;
+      }
       if (vector === 3) {
         this.stop = { reason: 'breakpoint', message: 'BREAK AT INT 03' };
         cpu.stopRequested = true;
@@ -71,6 +91,8 @@ export class Machine {
     cpu.halted = false;
     cpu.clearHistory();
     this.stop = null;
+    this.addrField = null;
+    this.dataField = null;
   }
 
   poke(segment: number, offset: number, bytes: number[]): void {

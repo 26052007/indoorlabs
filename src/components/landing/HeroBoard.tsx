@@ -1,51 +1,80 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { KitBoard } from '../kit/KitBoard';
+import { keyDelay, newKit, plainScreen as plain, press, sleep, toKeys } from '../kit/kitScript';
 import type { KitScreen } from '@/emu/monitor';
 
-const FRAMES: string[][] = [
-  ['ET-86LCD'],
-  ['ET-86LCD', '>A 1000:0100'],
-  ['ET-86LCD', '>A 1000:0100', '1000:0100 MOV AX,12'],
-  ['ET-86LCD', '>A 1000:0100', '1000:0100 MOV AX,1234', '1000:0103 INT 3'],
-];
-const TYPED = 'MOV AX,1234';
+const SPLASH = ['HELLO!', 'WELCOME TO', 'INDOORLABS'];
+/** Typed into the real monitor: 25H + 17H = 3CH, shown in the DATA field, ending at INT 03. */
+const SCRIPT = 'A 1000:0100\nMOV AL,25\nADD AL,17\nINT AC\nINT 03\n~G 1000:0100\n';
 
-/** A calm, flat hero board: the LCD wakes and "types" a short program once. Static when motion is reduced. */
-export function HeroBoard() {
-  const [step, setStep] = useState(0);
+/**
+ * A calm, flat hero board. The LCD says hello, then the real kit monitor wakes
+ * and "types" a tiny program ending in INT 03, once. Static when motion is reduced.
+ * `onDone` fires when the typing has finished, so the page can offer "scroll down".
+ */
+export function HeroBoard({ onDone }: { onDone?: () => void }) {
+  const [screen, setScreen] = useState<KitScreen>(() => plain([''], { row: 0, col: 0 }));
   const [reduced, setReduced] = useState(false);
+  const [run, setRun] = useState(0);
+  const onDoneRef = useRef(onDone);
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  });
+  const replay = useCallback(() => setRun((n) => n + 1), []);
 
   useEffect(() => {
+    let alive = true;
     const r = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReduced(r);
-    if (r) {
-      setStep(FRAMES.length - 1);
-      return;
-    }
-    const times = [700, 1500, 2300];
-    const ids = times.map((t, i) => window.setTimeout(() => setStep(i + 1), t));
-    return () => ids.forEach(clearTimeout);
-  }, []);
+    const kitReady = newKit();
+    (async () => {
+      const kit = await kitReady;
+      if (!alive) return;
+      const keys = toKeys(SCRIPT);
+      if (r) {
+        for (const k of keys) press(kit, k);
+        setScreen(kit.screen());
+        onDoneRef.current?.();
+        return;
+      }
+      // 1. Say hello, one letter at a time.
+      setScreen(plain([''], { row: 0, col: 0 }));
+      await sleep(500);
+      const lines: string[] = [];
+      for (const word of SPLASH) {
+        lines.push('');
+        for (const ch of word) {
+          if (!alive) return;
+          lines[lines.length - 1] += ch;
+          setScreen(plain(lines, { row: lines.length - 1, col: lines[lines.length - 1].length }));
+          await sleep(55);
+        }
+        await sleep(160);
+      }
+      await sleep(900);
+      // 2. The monitor wakes, and a program is typed into it.
+      kit.reset();
+      setScreen(kit.screen());
+      await sleep(650);
+      for (const k of keys) {
+        if (!alive) return;
+        press(kit, k);
+        setScreen(kit.screen());
+        await sleep(keyDelay(k, 52, 330));
+      }
+      if (alive) onDoneRef.current?.();
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [run]);
 
-  const rows = [...FRAMES[step]];
-  if (step === 2) rows[2] = `1000:0100 ${TYPED}`;
-  while (rows.length < 4) rows.push('');
-  const screen: KitScreen = {
-    rows: rows.map((r) => r.padEnd(20, ' ')),
-    cursor: step === 3 ? { row: 3, col: 15 } : { row: Math.min(step === 0 ? 0 : step + 0, 3), col: (rows[Math.min(step, 3)] ?? '').length % 20 },
-    running: false,
-    hint: '',
-    mode: 'prompt',
-    instructions: 0,
-    detail: null,
-    io: { module: 'keypad', control: 0x9b, portA: 0, portB: 0, portC: 0, leds: 0, switches: 0, keys: [] },
-  };
   return (
     <div className={reduced ? '' : 'hero-rise'}>
-      <KitBoard screen={screen} onReset={() => setStep(0)} onStep={() => setStep((s) => (s + 1) % FRAMES.length)} focused={false} />
+      <KitBoard screen={screen} onReset={replay} onStep={replay} focused={false} />
     </div>
   );
 }

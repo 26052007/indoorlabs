@@ -25,8 +25,6 @@ export interface Program {
   code: string;
   inputs: MemoryInit[];
   expect: Expectation;
-  /** Needs the kit's 8255 and boards, so it only runs on the kit and loops until RESET. */
-  kitOnly?: boolean;
 }
 
 export interface Experiment {
@@ -366,8 +364,8 @@ INT 03H`,
 
 /**
  * Extra lab beyond the six in the manual: interfacing the 8255 with the
- * ET-KB keypad and an LED/switch board. These need the kit's peripherals,
- * so they run on the kit only, and they loop until RESET.
+ * ET-KB keypad and an LED/switch board. Both programs loop until RESET, and
+ * work on the kit and in Pro Mode, which has the same 8255 and boards.
  */
 export const INTERFACING: Experiment = {
   number: 7,
@@ -377,8 +375,7 @@ export const INTERFACING: Experiment = {
     {
       id: 'exp7-switches-leds',
       title: 'Switches to LEDs',
-      summary: 'Port A reads eight switches and port B shows them on eight LEDs. Select "LEDs & switches" under Modules, run with G, and flip the switches.',
-      kitOnly: true,
+      summary: 'Port A reads eight switches and port B shows them on eight LEDs. Open "LEDs & switches" under Boards on J1, run it, and flip the switches. It loops until you press Stop, Reset or RESET.',
       code: `; 8255-I: port A = input (switches), port B = output (LEDs)
 MOV DX, 8807H     ; control register
 MOV AL, 90H       ; mode 0, A in, B out, C out
@@ -395,8 +392,7 @@ JMP AGAIN`,
     {
       id: 'exp7-keypad',
       title: 'Show the key code of the ET-KB keypad',
-      summary: 'Scans the 3 × 8 key matrix through ports C and A and shows the key code (00H to 13H) in the DATA field with INT AC. Select "Keypad" under Modules, run with G, and press keys.',
-      kitOnly: true,
+      summary: 'Scans the 3 × 8 key matrix through ports C and A and shows the key code (00H to 13H) in the DATA field with INT AC. Open "ET-KB keypad" under Boards on J1, run it, and hold a key. It loops until you press Stop, Reset or RESET.',
       code: `; Keypad scan, from the ET-KB interface manual
 MOV DX, 8807H
 MOV AL, 90H       ; A in (columns), C out (rows)
