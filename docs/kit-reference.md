@@ -2,7 +2,7 @@
 
 Notes taken from the kit video Sudhanshu supplied and from the lab manuals.
 Traditional Mode is modelled on this. Where the blueprint and the real kit
-differ, the difference is listed at the end and needs a decision.
+differ, we follow the real kit (decided 18 Dec 2026).
 
 ![Kit top view](kit-top-view.jpg)
 
@@ -56,9 +56,9 @@ be documented in the downloadable user manual.
 | `INT AB` | Clear the LCD data line and home the cursor |
 | `INT 03` | Breakpoint: stop and show `BREAK AT INT 03` and the registers |
 
-## Blueprint versus the real kit (needs a decision)
+## Blueprint versus the real kit (decided: match the real kit)
 
-| Blueprint says | Real kit has | Proposal |
+| Blueprint says | Real kit has | Decision |
 | --- | --- | --- |
 | 16 × 2 green LCD | 20 × 4 yellow-green LCD | Match the real kit |
 | INT key | RESET and STEP keys | Match the real kit |
