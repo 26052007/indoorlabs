@@ -6,6 +6,7 @@ import { PpiDemo } from '@/components/learn/PpiDemo';
 import { LearnIntro } from '@/components/learn/LearnIntro';
 import { Exploded } from '@/components/learn/Exploded';
 import { KitLesson } from '@/components/learn/KitLesson';
+import { ScrollNudge } from '@/components/ScrollNudge';
 
 export const metadata: Metadata = {
   title: 'Learn — INDOORLABS',
@@ -91,12 +92,12 @@ export default function LearnPage() {
         <div className="mx-auto flex max-w-[1320px] items-center gap-4 px-5 py-3.5 lg:px-8">
           <Link href="/" className="font-display text-[19px] font-extrabold tracking-[-0.02em]">INDOORLABS</Link>
           <span className="rounded-full bg-[#0D0D0D] px-3 py-1 font-mono text-[12px] text-[#EAEAE6]">Learn</span>
-          <nav className="ml-auto hidden items-center gap-6 text-[15px] md:flex" aria-label="Sections">
+          <nav className="ml-auto hidden items-center gap-6 whitespace-nowrap text-[15px] xl:flex" aria-label="Sections">
             {SECTIONS.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="hover:text-[#B83A00]">{s.title}</a>
             ))}
           </nav>
-          <Link href="/pro" className="ml-auto whitespace-nowrap rounded-full bg-[#FF5500] px-5 py-2.5 text-[15px] font-bold transition-colors hover:bg-[#FF6A1F] md:ml-0">Pro<span className="hidden sm:inline"> Mode</span></Link>
+          <Link href="/pro" className="ml-auto whitespace-nowrap rounded-full bg-[#FF5500] px-5 py-2.5 text-[15px] font-bold transition-colors hover:bg-[#FF6A1F] xl:ml-0">Pro<span className="hidden sm:inline"> Mode</span></Link>
         </div>
       </header>
 
@@ -159,6 +160,8 @@ export default function LearnPage() {
           </div>
         </div>
       </main>
+
+      <ScrollNudge />
 
       <footer className="bg-[#0D0D0D] px-5 py-8 text-[#8C8C84] lg:px-8">
         <div className="mx-auto flex max-w-[1320px] flex-wrap justify-between gap-3 font-mono text-[12px]">

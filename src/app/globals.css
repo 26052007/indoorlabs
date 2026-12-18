@@ -135,9 +135,29 @@ body {
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { opacity: 1; transform: none; } }
 
-.scroll-cue-arrow { animation: cue-bob 1.6s ease-in-out infinite; }
+/* "Scroll down" cues */
+.cue-bob { animation: cue-bob 1.7s ease-in-out infinite; display: inline-grid; }
 @keyframes cue-bob { 50% { transform: translateY(3px); } }
-@media (prefers-reduced-motion: reduce) { .scroll-cue-arrow { animation: none; } }
+.cue-spin { animation: cue-spin 22s linear infinite; }
+@keyframes cue-spin { to { transform: rotate(360deg); } }
+.cue-ping { animation: cue-ping 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+@keyframes cue-ping { 0% { box-shadow: 0 0 0 0 rgba(255, 85, 0, 0.5); } 70%, 100% { box-shadow: 0 0 0 20px rgba(255, 85, 0, 0); } }
+
+/* Idle scroll hint on Learn */
+.nudge { opacity: 0; transform: translateY(26px); filter: blur(8px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0, 1), filter 0.9s ease; }
+.nudge-in { opacity: 1; transform: none; filter: none; }
+.nudge-out { transition-duration: 0.35s; }
+.nudge-in .nudge-glass { animation: nudge-breathe 3.2s ease-in-out 1s infinite; }
+@keyframes nudge-breathe { 50% { box-shadow: 0 18px 60px -10px rgba(255, 85, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28); } }
+.nudge-glow { background: radial-gradient(circle, rgba(255, 85, 0, 0.55), transparent 70%); filter: blur(6px); opacity: 0.8; }
+.nudge-in .nudge-dot { animation: nudge-dot 1.9s cubic-bezier(0.5, 0, 0.3, 1) 0.6s infinite; }
+@keyframes nudge-dot { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 75% { transform: translateY(14px); opacity: 1; } 100% { transform: translateY(18px); opacity: 0; } }
+.nudge-in .nudge-chev { animation: nudge-chev 1.6s ease-in-out infinite; }
+@keyframes nudge-chev { 0%, 100% { opacity: 0.25; transform: translateY(-1px); } 50% { opacity: 1; transform: translateY(2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cue-bob, .cue-spin, .cue-ping, .nudge-in .nudge-glass, .nudge-in .nudge-dot, .nudge-in .nudge-chev { animation: none; }
+  .nudge { filter: none; transform: none; transition: opacity 0.4s ease; }
+}
 
 /* ------------------------------------------------------------------ learn */
 .xv-scene { perspective: 2200px; container-type: inline-size; }
