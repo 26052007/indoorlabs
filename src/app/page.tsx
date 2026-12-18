@@ -7,6 +7,13 @@ const EMAIL = 'skalekinge2007@gmail.com';
 const LINKEDIN = 'https://www.linkedin.com/in/sudhanshu-kalekinge-7561b3356/';
 const GITHUB = 'https://github.com/26052007';
 
+const MANUALS = [
+  { file: 'kit-monitor', title: 'Kit monitor and commands', pages: 3 },
+  { file: 'keypad-module', title: '20-key keypad module', pages: 2 },
+  { file: '8255-study-card', title: '8255 study card', pages: 2 },
+  { file: 'instruction-reference', title: '8086 instruction reference', pages: 3 },
+];
+
 const MODES = [
   { n: '01', title: 'Pro Mode', href: '/pro', body: 'A modern 8086 editor: live registers, flags and memory, breakpoints, and a debugger that steps back.', dark: true },
   { n: '02', title: 'Traditional Mode', href: '/kit', body: 'The kit as in your lab: a 20×4 LCD, RESET and STEP keys, and the monitor you type commands into.', dark: false },
@@ -41,6 +48,7 @@ export default function Home() {
           <nav className="ml-auto hidden items-center gap-7 text-[15px] md:flex" aria-label="Main">
             <a href="#modes" className="hover:text-[#B83A00]">Start coding</a>
             <a href="#experiments" className="hover:text-[#B83A00]">Experiments</a>
+            <a href="#manuals" className="hover:text-[#B83A00]">Manuals</a>
             <a href="#about" className="hover:text-[#B83A00]">About</a>
             <a href="#contact" className="hover:text-[#B83A00]">Contact</a>
           </nav>
@@ -119,8 +127,29 @@ export default function Home() {
           </div>
         </section>
 
+        {/* --------------------------------------------------------- manuals */}
+        <section id="manuals" className="relative rounded-t-[32px] bg-[#EAEAE6] px-5 pt-20 lg:px-8">
+          <div className="mx-auto flex max-w-[1320px] flex-col gap-8">
+            <Reveal>
+              <h2 className="font-display text-[clamp(32px,3.2vw,44px)] font-extrabold tracking-[-0.04em]">Every manual, yours to download.</h2>
+              <p className="mt-3 max-w-[560px] text-[17px] leading-relaxed text-[#3A3A36]">Short PDFs you can keep for your lab record. They also work offline once you have opened the site.</p>
+            </Reveal>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {MANUALS.map((m) => (
+                <a key={m.file} href={`/manuals/${m.file}.pdf`} download className="group flex min-h-[190px] flex-col justify-between rounded-2xl bg-white p-6 transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,.4)]">
+                  <span className="font-mono text-[12px] text-[#55554F]">PDF · {m.pages} pages</span>
+                  <span className="text-[19px] font-semibold leading-tight">{m.title}</span>
+                  <span className="text-[14px] font-semibold text-[#B83A00]">
+                    Download <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-y-0.5">↓</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* ----------------------------------------------------------- about */}
-        <section id="about" className="relative rounded-t-[32px] bg-[#EAEAE6] px-5 pb-24 pt-20 lg:px-8">
+        <section id="about" className="relative bg-[#EAEAE6] px-5 pb-24 pt-24 lg:px-8">
           <div className="mx-auto grid max-w-[1320px] gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
             <Reveal>
               <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#55554F]">About</p>
@@ -163,6 +192,7 @@ export default function Home() {
                 <Link href="/pro" className="hover:text-[#FF7A3D]">Pro Mode</Link>
                 <Link href="/kit" className="hover:text-[#FF7A3D]">Traditional Mode</Link>
                 <a href="#experiments" className="hover:text-[#FF7A3D]">Experiments</a>
+                <a href="#manuals" className="hover:text-[#FF7A3D]">Manuals</a>
               </div>
               <div className="flex flex-col">
                 <a href="#about" className="hover:text-[#FF7A3D]">About</a>

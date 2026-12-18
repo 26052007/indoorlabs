@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kit monitor and commands</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="kicker">INDOORLABS · User manual 01</div>
+<h1>Kit monitor and commands</h1>
+<p class="lede">How to use Traditional Mode: the virtual trainer kit with a 20×4 LCD, a PC keyboard, and RESET and STEP keys, modelled on the ET-8086-AD-LCD.</p>
+
+<h2>1. Starting up</h2>
+<p>Open <code>/kit</code>. The LCD shows <code>ET-86LCD</code> and a prompt <code>&gt;</code> with a blinking cursor. Type on your keyboard, as on the real kit. On a phone, use the on-screen hex keypad, or press <b>ABC</b> to bring up the phone's own keyboard.</p>
+<table><tr><th>Key</th><th>What it does</th></tr>
+<tr><td>RESET (F9)</td><td>Restarts the monitor. Registers return to their defaults. <b>Memory is kept</b>, so your program is still there.</td></tr>
+<tr><td>STEP (F8)</td><td>Runs one instruction from CS:IP and shows AX, BX, CX, DX and the next instruction.</td></tr>
+<tr><td>Enter</td><td>Runs the command, or accepts the line you typed.</td></tr>
+<tr><td>Esc</td><td>Leaves A, E, R, or a paged list and returns to the prompt.</td></tr>
+<tr><td>Backspace</td><td>Deletes the last character.</td></tr></table>
+<div class="note"><b>Numbers are hexadecimal</b> on the monitor, as on the real kit. <code>MOV AL,12</code> loads 12H (18 decimal). Do not type the <code>H</code> suffix, although it is accepted.</div>
+
+<h2>2. Default values</h2>
+<table><tr><th>Item</th><th>Value</th></tr>
+<tr><td>Code address</td><td>1000:0100</td></tr><tr><td>DS, ES, SS</td><td>0000</td></tr><tr><td>SP</td><td>FFFE</td></tr><tr><td>Data used by the lab programs</td><td>0000:5000 onwards</td></tr></table>
+
+<h2>3. Commands</h2>
+<p>An <i>address</i> is <code>OFFSET</code> or <code>SEG:OFFSET</code>. If you leave the segment out, the monitor uses the last one.</p>
+<table><tr><th>Command</th><th>Meaning</th></tr>
+<tr><td>A [addr]</td><td><b>Assemble.</b> Shows <code>1000:0100</code> and waits for an instruction. Type it, press Enter, and the address moves to the next instruction. An empty line ends the command. Mistakes show a short error and keep the same address.</td></tr>
+<tr><td>U [addr]</td><td><b>Unassemble.</b> Shows three instructions. Enter shows one more each time. Esc stops.</td></tr>
+<tr><td>D [addr]</td><td><b>Dump memory.</b> Four bytes per line. Enter for more.</td></tr>
+<tr><td>E [addr]</td><td><b>Edit memory.</b> Shows the current byte. Type a new value and press Enter, or Space, to go to the next address. <code>-</code> goes back. Esc finishes.</td></tr>
+<tr><td>R</td><td><b>Registers.</b> Shows all registers and the flags, three lines at a time.</td></tr>
+<tr><td>R reg</td><td>Change one register, for example <code>R BX</code>, then type its new value. <code>R FL</code> changes the flags word.</td></tr>
+<tr><td>G [addr]</td><td><b>Go.</b> Runs until <code>INT 3</code> or <code>HLT</code>. While running, the LCD shows the ADDR and DATA fields from <code>INT AE</code> and <code>INT AC</code>. Press RESET to stop a program that never ends.</td></tr>
+<tr><td>T [addr]</td><td><b>Trace.</b> One instruction, the same as STEP.</td></tr>
+<tr><td>H</td><td>Shows a short help list.</td></tr></table>
+
+<h2>4. Monitor services your program can call</h2>
+<table><tr><th>Call</th><th>What it does</th></tr>
+<tr><td>INT AC</td><td>Shows <b>AL</b> in the DATA field as two hex digits.</td></tr>
+<tr><td>INT AE</td><td>Shows <b>AX</b> in the ADDR field as four hex digits.</td></tr>
+<tr><td>INT AB</td><td>A short delay for keypad debounce. Registers are kept.</td></tr>
+<tr><td>INT 03</td><td>Ends the program and returns to the monitor with <code>BREAK AT INT 03</code>.</td></tr></table>
+<p>Any other interrupt number stops the program with <code>INT nn NOT ON KIT</code>, unless your program has installed its own vector in the table at 0000:0000.</p>
+<div class="note">These services are INDOORLABS's own definitions, written to match how the lab manual's programs use them. The real kit's monitor ROM may differ in details.</div>
+
+<h2>5. Worked example: add two 16-bit numbers</h2>
+<p>Add 1234H and 5140H, stored at 5000H and 5002H, and store the sum at 5004H.</p>
+<pre><span class="c">&gt; type each line, then Enter</span>
+A 1000:0100
+MOV SI,5000
+MOV AX,[SI]
+INC SI
+INC SI
+MOV BX,[SI]
+ADD AX,BX
+INC SI
+INC SI
+MOV [SI],AX
+INT 3
+<span class="c">(empty line to finish)</span>
+
+E 5000
+34 12 40 51   <span class="c">(Enter after each byte, Esc at the end)</span>
+
+G 1000:0100
+<span class="c">LCD: BREAK AT INT 03 / AX=6374 BX=5140</span>
+
+D 5000
+<span class="c">LCD: 5004 74 63 00 00   (the sum, 6374H, low byte first)</span></pre>
+
+<h2>6. If something goes wrong</h2>
+<table><tr><th>LCD says</th><th>Meaning</th></tr>
+<tr><td>ERROR: BAD MNEMONIC</td><td>The instruction name is not an 8086 instruction.</td></tr>
+<tr><td>ERROR: SIZE MISMATCH</td><td>You mixed 8-bit and 16-bit registers, for example <code>MOV AX,BL</code>.</td></tr>
+<tr><td>ERROR: JUMP TOO FAR</td><td>A conditional jump can only reach 127 bytes forward or 128 back.</td></tr>
+<tr><td>ERROR: BAD ADDRESS</td><td>The address is not hexadecimal, or is longer than four digits.</td></tr>
+<tr><td>DIVIDE ERROR</td><td>The program divided by zero, or the quotient did not fit.</td></tr></table>
+<footer><span>INDOORLABS · Developed at IIIT Allahabad</span><span>Kit monitor and commands</span></footer></body></html>

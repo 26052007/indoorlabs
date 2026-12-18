@@ -46,7 +46,11 @@ Phase 3, Traditional kit mode (`/kit`), is done:
   through the assembler and against the CPU's own instruction lengths.
 - Load a lab program into the kit from the picker, or press "Run on kit" in Pro Mode.
 
-The landing page and the Learn hub come next.
+Phase 4 is the landing page (`/`). Phase 5 adds the four downloadable PDF manuals
+(`public/manuals`, sources in `docs/manuals`), an installable PWA, and offline support
+(`scripts/build-sw.cjs` precaches the whole export). See `docs/deploy.md` for Cloudflare Pages.
+
+The Learn hub, a simulated 8255 and keypad, and sound come next.
 
 ## Commands
 
