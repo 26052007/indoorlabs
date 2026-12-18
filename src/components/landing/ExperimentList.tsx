@@ -45,11 +45,9 @@ export function ExperimentList() {
                 {e.programs.length} program{e.programs.length === 1 ? '' : 's'}
               </p>
             </div>
-            {!first.kitOnly && (
             <button type="button" onClick={() => openInPro(first)} className="rounded-full border border-[#3A3A3A] px-4 py-2.5 text-[14px] transition-colors hover:border-[#8C8C84]">
               Load in Pro
             </button>
-            )}
             <button type="button" onClick={() => openOnKit(first)} className="rounded-full bg-[#EAEAE6] px-4 py-2.5 text-[14px] font-semibold text-[#0D0D0D] transition-colors hover:bg-white">
               Practice on kit
             </button>

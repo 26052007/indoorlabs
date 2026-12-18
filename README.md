@@ -50,7 +50,9 @@ Phase 4 is the landing page (`/`). Phase 5 adds the four downloadable PDF manual
 (`public/manuals`, sources in `docs/manuals`), an installable PWA, and offline support
 (`scripts/build-sw.cjs` precaches the whole export). See `docs/deploy.md` for Cloudflare Pages.
 
-Phase 6 adds the Learn hub (`/learn`), a simulated 8255 (mode 0) with the ET-KB keypad and an LED/switch board in Traditional Mode (Experiment 7), and optional mechanical-keyboard sound with a mute toggle.
+Phase 7 adds a typed-in hero with a scroll cue, Experiment 7 in Pro Mode (same 8255 and boards, INT AC/AE/AB shown on the Pro LCD), and a scroll-driven Learn page: preloader, zoom, exploded kit and a step-by-step "add two numbers" lesson that types into the real monitor.
+
+Phase 6 adds the Learn hub (`/learn`), a simulated 8255 (mode 0) with the ET-KB keypad and an LED/switch board in Traditional Mode and Pro Mode (Experiment 7), and optional mechanical-keyboard sound with a mute toggle.
 
 ## Commands
 

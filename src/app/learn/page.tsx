@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { AddressDemo } from '@/components/learn/AddressDemo';
 import { FlagsDemo } from '@/components/learn/FlagsDemo';
 import { PpiDemo } from '@/components/learn/PpiDemo';
+import { LearnIntro } from '@/components/learn/LearnIntro';
+import { Exploded } from '@/components/learn/Exploded';
+import { KitLesson } from '@/components/learn/KitLesson';
 
 export const metadata: Metadata = {
   title: 'Learn — INDOORLABS',
@@ -10,6 +13,8 @@ export const metadata: Metadata = {
 };
 
 const SECTIONS = [
+  { id: 'layers', n: '00', title: 'The kit' },
+  { id: 'lesson', n: '00', title: 'Add two numbers' },
   { id: 'biu-eu', n: '01', title: 'Two units, one pipeline' },
   { id: 'addressing', n: '02', title: 'Segment addressing' },
   { id: 'flags', n: '03', title: 'Flags' },
@@ -91,16 +96,34 @@ export default function LearnPage() {
               <a key={s.id} href={`#${s.id}`} className="hover:text-[#B83A00]">{s.title}</a>
             ))}
           </nav>
-          <Link href="/pro" className="ml-auto rounded-full bg-[#FF5500] px-5 py-2.5 text-[15px] font-bold transition-colors hover:bg-[#FF6A1F] md:ml-0">Open Pro Mode</Link>
+          <Link href="/pro" className="ml-auto whitespace-nowrap rounded-full bg-[#FF5500] px-5 py-2.5 text-[15px] font-bold transition-colors hover:bg-[#FF6A1F] md:ml-0">Pro<span className="hidden sm:inline"> Mode</span></Link>
         </div>
       </header>
 
-      <main className="px-5 pb-24 pt-14 lg:px-8 lg:pt-20">
-        <div className="mx-auto max-w-[1320px]">
-          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#55554F]">Learn the 8086 by poking it</p>
-          <h1 className="mt-4 max-w-[900px] font-display text-[clamp(44px,8vw,120px)] font-extrabold leading-[.88] tracking-[-0.05em]">
+      <main>
+        <LearnIntro />
+        <div className="px-5 lg:px-8">
+          <div className="mx-auto max-w-[1320px]">
+            <Exploded />
+
+            <section id="lesson" className="scroll-mt-24 pb-10 pt-16 lg:pt-24">
+              <div className="mb-10 grid gap-4 lg:grid-cols-[1fr_1fr] lg:gap-16">
+                <div>
+                  <p className="font-mono text-[13px] text-[#B83A00]">Lesson</p>
+                  <h2 className="mt-2 font-display text-[clamp(32px,4vw,56px)] font-extrabold leading-[.95] tracking-[-0.04em]">Add two numbers on the kit</h2>
+                </div>
+                <p className="self-end text-[17px] leading-relaxed text-[#3A3A36]">Ten steps from switching on to the answer. Scroll, and the kit types each step for you. Nothing here is a recording: it is the same monitor you get in Traditional Mode.</p>
+              </div>
+              <KitLesson />
+            </section>
+          </div>
+        </div>
+        <div className="px-5 pb-24 pt-10 lg:px-8">
+          <div className="mx-auto max-w-[1320px]">
+          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#55554F]">Now poke at the ideas</p>
+          <h2 className="mt-4 max-w-[900px] font-display text-[clamp(44px,8vw,110px)] font-extrabold leading-[.88] tracking-[-0.05em]">
             Four ideas, <span className="text-[#B83A00]">hands on.</span>
-          </h1>
+          </h2>
           <p className="mt-8 max-w-[620px] text-[18px] leading-relaxed text-[#3A3A36]">
             Each demo below runs the real thing: the segment arithmetic is the BIU&apos;s, the flags come from the same emulator that runs your programs, and the 8255 panel is the control word the kit uses.
           </p>
@@ -133,6 +156,7 @@ export default function LearnPage() {
               <Link href="/kit" className="rounded-full bg-[#FF5500] px-6 py-3 font-bold text-[#0D0D0D] transition-colors hover:bg-[#FF6A1F]">Open the kit</Link>
             </div>
           </section>
+          </div>
         </div>
       </main>
 

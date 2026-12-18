@@ -67,6 +67,15 @@ addEventListener('message', (e: MessageEvent<WorkerRequest>) => {
     case 'register':
       session.setRegister(m.name, m.value);
       return post();
+    case 'module':
+      session.setModule(m.module);
+      return post();
+    case 'pin':
+      session.setKey(m.key, m.down);
+      return post();
+    case 'switches':
+      session.setSwitches(m.value);
+      return post();
   }
 });
 

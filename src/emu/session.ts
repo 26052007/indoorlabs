@@ -2,6 +2,7 @@ import { assemble, type AsmError } from './assembler';
 import { AX, BX, CS, CX, DX, OF, CF, PF, AF, ZF, SF, TF, IF, DF, REG16_NAMES, SEG_NAMES, physicalAddress } from './cpu';
 import { Machine, type StopReason } from './machine';
 import type { MemoryInit } from '../content/experiments';
+import { Peripherals, type IoView, type ModuleId } from './ppi';
 
 /**
  * Everything the Pro Mode IDE needs, without any browser APIs, so it can run
@@ -46,6 +47,8 @@ export interface SessionView {
   canStepBack: boolean;
   memory: { segment: number; offset: number; bytes: number[]; changed: number[] };
   lcd: [string, string, string, string];
+  /** The 8255-I and the board plugged into it. */
+  io: IoView;
   errors: AsmError[];
   /** Program size in bytes, and where it was loaded. */
   program: { size: number; cs: number; ip: number } | null;
@@ -62,7 +65,8 @@ const hex = (v: number, n = 4) => v.toString(16).toUpperCase().padStart(n, '0');
 const pad20 = (s: string) => s.slice(0, 20).padEnd(20, ' ');
 
 export class Session {
-  private machine = new Machine();
+  private periph = new Peripherals();
+  private machine = new Machine(this.periph);
   private lineByAddr = new Map<number, number>();
   private addrByLine = new Map<number, number>();
   private breakLines = new Set<number>();
@@ -98,7 +102,8 @@ export class Session {
       this.ended = false;
       return false;
     }
-    this.machine = new Machine();
+    this.periph.reset();
+    this.machine = new Machine(this.periph);
     this.machine.cpu.historyLimit = HISTORY;
     this.machine.cpu.regs.fill(0);
     this.machine.loadProgram(result);
@@ -118,6 +123,18 @@ export class Session {
     this.message = `Assembled ${result.size} bytes at ${hex(result.entry.cs)}:${hex(result.entry.ip)}.`;
     this.before = null;
     return true;
+  }
+
+  setModule(m: ModuleId): void {
+    this.periph.setModule(m);
+  }
+
+  setKey(code: number, down: boolean): void {
+    this.periph.setKey(code, down);
+  }
+
+  setSwitches(v: number): void {
+    this.periph.setSwitches(v);
   }
 
   /** Reload the last program from scratch (registers, memory and data). */
@@ -246,7 +263,7 @@ export class Session {
         this.finish(r.reason, r.message, this.runExecuted);
         return false;
       }
-      if (this.runExecuted >= RUN_LIMIT) {
+      if (this.runExecuted >= RUN_LIMIT && !this.machine.ioTouched) {
         this.status = 'paused';
         this.message = `Paused after ${RUN_LIMIT.toLocaleString('en-US')} instructions: the program may be stuck in a loop.`;
         return false;
@@ -319,6 +336,7 @@ export class Session {
       canStepBack: this.loaded && cpu.historyLength > 0 && this.status !== 'running',
       memory: { segment: this.memSeg, offset: this.memOff, bytes, changed: memChanged },
       lcd: this.lcd(regs, sregs, cpu.ip),
+      io: this.periph.view(),
       errors: this.errors,
       program: this.program,
     };
@@ -339,10 +357,13 @@ export class Session {
       halted: 'HALTED',
       error: 'ERROR',
     };
+    const { addrField, dataField } = this.machine;
+    const shown = addrField !== null || dataField !== null;
     return [
       pad20(`AX=${hex(regs[AX])} BX=${hex(regs[BX])}`),
       pad20(`CX=${hex(regs[CX])} DX=${hex(regs[DX])}`),
-      pad20(`CS:IP ${hex(sregs[CS])}:${hex(ip)}`),
+      // A program that calls INT AE / INT AC owns this row, like the ADDR / DATA fields on the kit.
+      pad20(shown ? `ADDR ${addrField === null ? '----' : hex(addrField)} DATA ${dataField === null ? '--' : hex(dataField, 2)}` : `CS:IP ${hex(sregs[CS])}:${hex(ip)}`),
       pad20(status[this.status]),
     ];
   }

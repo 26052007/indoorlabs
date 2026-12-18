@@ -211,7 +211,7 @@ export default function KitMode() {
       </main>
 
       <footer className="px-6 pb-6 text-center font-mono text-[12px] text-[#5E5E58]">Developed at IIIT Allahabad</footer>
-      <LabPicker open={picker} onClose={() => setPicker(false)} onPick={loadProgram} currentId={null} mode="kit" />
+      <LabPicker open={picker} onClose={() => setPicker(false)} onPick={loadProgram} currentId={null} />
     </div>
   );
 }
