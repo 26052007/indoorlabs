@@ -100,7 +100,10 @@ export class CPU8086 {
 
   /** Number of steps kept for stepBack(); 0 turns history off. */
   historyLimit = 0;
-  private history: HistoryEntry[] = [];
+  /** Ring buffer of the last `historyLimit` steps (shift() on a big array is O(n) per step). */
+  private history: (HistoryEntry | undefined)[] = [];
+  private histStart = 0;
+  private histLen = 0;
   private journal: number[] | null = null;
 
   // Per-instruction decode state.
@@ -124,12 +127,12 @@ export class CPU8086 {
     this.instructionCount = 0;
     this.stopRequested = false;
     this.stopReason = null;
-    this.history = [];
+    this.clearHistory();
   }
 
   clearMemory(): void {
     this.mem.fill(0);
-    this.history = [];
+    this.clearHistory();
   }
 
   // ---------------------------------------------------------------- registers
@@ -441,8 +444,11 @@ export class CPU8086 {
 
   /** Undo the most recent step. Returns false when there is no history left. */
   stepBack(): boolean {
-    const h = this.history.pop();
-    if (!h) return false;
+    if (this.histLen === 0) return false;
+    this.histLen--;
+    const i = (this.histStart + this.histLen) % this.history.length;
+    const h = this.history[i]!;
+    this.history[i] = undefined;
     for (let i = h.writes.length - 2; i >= 0; i -= 2) this.mem[h.writes[i]] = h.writes[i + 1];
     this.regs.set(h.regs);
     this.sregs.set(h.sregs);
@@ -454,11 +460,13 @@ export class CPU8086 {
   }
 
   get historyLength(): number {
-    return this.history.length;
+    return this.histLen;
   }
 
   clearHistory(): void {
-    this.history = [];
+    this.history = new Array(this.historyLimit);
+    this.histStart = 0;
+    this.histLen = 0;
   }
 
   /** Execute one instruction (a REP-prefixed string instruction runs to completion). */
@@ -485,8 +493,11 @@ export class CPU8086 {
     this.instructionCount++;
     if (trapBefore && !this.halted) this.interrupt(1, 'trap');
     if (entry) {
-      this.history.push(entry);
-      if (this.history.length > this.historyLimit) this.history.shift();
+      if (this.history.length !== this.historyLimit) this.clearHistory();
+      const cap = this.history.length;
+      this.history[(this.histStart + this.histLen) % cap] = entry;
+      if (this.histLen === cap) this.histStart = (this.histStart + 1) % cap;
+      else this.histLen++;
     }
   }
 
