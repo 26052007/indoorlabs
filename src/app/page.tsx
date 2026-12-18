@@ -1,14 +1,183 @@
 import Link from 'next/link';
+import { HeroBoard } from '@/components/landing/HeroBoard';
+import { ExperimentList } from '@/components/landing/ExperimentList';
+import { Reveal } from '@/components/landing/Reveal';
 
-// Placeholder until the landing page is built (phase 4).
+const EMAIL = 'skalekinge2007@gmail.com';
+const LINKEDIN = 'https://www.linkedin.com/in/sudhanshu-kalekinge-7561b3356/';
+const GITHUB = 'https://github.com/26052007';
+
+const MODES = [
+  { n: '01', title: 'Pro Mode', href: '/pro', body: 'A modern 8086 editor: live registers, flags and memory, breakpoints, and a debugger that steps back.', dark: true },
+  { n: '02', title: 'Traditional Mode', href: '/kit', body: 'The kit as in your lab: a 20×4 LCD, RESET and STEP keys, and the monitor you type commands into.', dark: false },
+  { n: '03', title: 'Learn', href: null, body: 'BIU and EU, segment addressing, flags and the 40-pin chip, as things you can poke. Coming soon.', dark: false },
+] as const;
+
+function Mark() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <rect x="3" y="2" width="20" height="22" rx="2" fill="currentColor" />
+      <circle cx="13" cy="5.5" r="2" fill="#EAEAE6" />
+      {[8, 13, 18].map((y) => (
+        <g key={y}>
+          <rect x="0" y={y} width="3" height="2" fill="currentColor" />
+          <rect x="23" y={y} width="3" height="2" fill={y === 18 ? '#FF5500' : 'currentColor'} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 bg-[#EAEAE6] p-8 text-[#0D0D0D]">
-      <h1 className="font-display text-[clamp(56px,12vw,140px)] font-extrabold leading-[.85] tracking-[-0.055em]">INDOORLABS</h1>
-      <p className="max-w-md text-center text-lg">The 8086 virtual lab is being built. Developed at IIIT Allahabad.</p>
-      <Link href="/pro" className="rounded-full bg-[#0D0D0D] px-6 py-3 font-semibold text-[#EAEAE6] transition-colors hover:bg-[#FF5500] hover:text-[#0D0D0D]">
-        Open Pro Mode
-      </Link>
-    </main>
+    <div className="bg-[#EAEAE6] text-[#0D0D0D]">
+      {/* ------------------------------------------------------------ nav */}
+      <header className="sticky top-0 z-20 border-b border-[#D4D4CC] bg-[#EAEAE6]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1320px] items-center gap-6 px-5 py-3.5 lg:px-8">
+          <a href="#top" className="flex items-center gap-2.5">
+            <Mark />
+            <span className="font-display text-[19px] font-extrabold tracking-[-0.02em]">INDOORLABS</span>
+          </a>
+          <nav className="ml-auto hidden items-center gap-7 text-[15px] md:flex" aria-label="Main">
+            <a href="#modes" className="hover:text-[#B83A00]">Start coding</a>
+            <a href="#experiments" className="hover:text-[#B83A00]">Experiments</a>
+            <a href="#about" className="hover:text-[#B83A00]">About</a>
+            <a href="#contact" className="hover:text-[#B83A00]">Contact</a>
+          </nav>
+          <Link href="/kit" className="ml-auto rounded-full bg-[#0D0D0D] px-5 py-3 text-[15px] font-semibold text-[#EAEAE6] transition-colors hover:bg-[#FF5500] hover:text-[#0D0D0D] md:ml-0">
+            Open the kit
+          </Link>
+        </div>
+      </header>
+
+      <main id="top">
+        {/* ----------------------------------------------------------- hero */}
+        <section className="px-5 pb-16 pt-12 lg:px-8 lg:pb-24 lg:pt-16">
+          <div className="mx-auto flex max-w-[1320px] flex-wrap justify-between gap-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[#55554F]">
+            <span>8086 virtual lab · runs in your browser</span>
+            <span>Free · no sign-up</span>
+          </div>
+          <h1 className="hero-rise mt-7 select-none text-center font-display text-[clamp(64px,15.5vw,236px)] font-extrabold leading-[.82] tracking-[-0.055em]">INDOORLABS</h1>
+          <div className="mx-auto mt-10 max-w-[1000px] lg:mt-14">
+            <HeroBoard />
+          </div>
+          <div className="mx-auto mt-12 flex max-w-[1320px] flex-wrap items-end justify-between gap-8">
+            <p className="max-w-[560px] font-display text-[clamp(34px,3.6vw,52px)] font-bold leading-none tracking-[-0.035em]">
+              The 8086 trainer kit.
+              <br />
+              <span className="text-[#B83A00]">Now in your pocket.</span>
+            </p>
+            <div className="flex max-w-[430px] flex-col gap-5">
+              <p className="text-[17px] leading-relaxed text-[#3A3A36]">Run your college lab experiments on a faithful virtual kit, with the same monitor, the same keys and the same LCD. On a laptop or on your phone.</p>
+              <div className="flex flex-wrap gap-3">
+                <Link href="/pro" className="rounded-full bg-[#FF5500] px-6 py-3.5 font-bold transition-colors hover:bg-[#FF6A1F]">Start coding</Link>
+                <Link href="/kit" className="rounded-full border border-[#0D0D0D] px-6 py-3 font-semibold transition-colors hover:bg-[#0D0D0D] hover:text-[#EAEAE6]">Use the kit</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------- modes */}
+        <section id="modes" className="px-5 pb-28 lg:px-8">
+          <div className="mx-auto max-w-[1320px]">
+            <p className="mb-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[#55554F]">Pick how you want to work</p>
+            {MODES.map((m) => {
+              const inner = (
+                <>
+                  <span className={`font-mono text-[13px] ${m.dark ? 'text-[#FF7A3D]' : ''}`}>{m.n}</span>
+                  <span className="min-w-[240px] flex-1 font-display text-[clamp(30px,3.4vw,48px)] font-bold tracking-[-0.03em]">{m.title}</span>
+                  <span className={`max-w-[400px] text-[16px] leading-snug ${m.dark ? 'text-[#BDBDB5]' : 'text-[#3A3A36]'}`}>{m.body}</span>
+                  {m.href && <span aria-hidden="true" className="text-2xl transition-transform group-hover:translate-x-1.5">→</span>}
+                </>
+              );
+              const cls = `group flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[14px] px-6 py-6 transition-colors ${m.dark ? 'bg-[#0D0D0D] text-[#EAEAE6]' : 'border-b border-[#C9C9C0]'}`;
+              return m.href ? (
+                <Link key={m.n} href={m.href} className={`${cls} ${m.dark ? '' : 'hover:bg-[#0D0D0D] hover:text-[#EAEAE6]'}`}>
+                  {inner}
+                </Link>
+              ) : (
+                <div key={m.n} className={`${cls} opacity-70`}>{inner}</div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------- experiments */}
+        <section id="experiments" className="relative -mb-8 rounded-t-[32px] bg-[#0D0D0D] px-5 pb-32 pt-20 text-[#EAEAE6] lg:px-8">
+          <div className="mx-auto max-w-[1320px]">
+            <Reveal>
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <h2 className="font-display text-[clamp(36px,4.6vw,68px)] font-extrabold leading-[.95] tracking-[-0.045em]">
+                  Your lab manual,
+                  <br />
+                  <span className="text-[#FF5500]">preloaded.</span>
+                </h2>
+                <p className="max-w-[380px] text-[17px] leading-relaxed text-[#A8A8A0]">All six experiments from the MPIP manual, with the sample data and the answers it expects.</p>
+              </div>
+            </Reveal>
+            <ExperimentList />
+          </div>
+        </section>
+
+        {/* ----------------------------------------------------------- about */}
+        <section id="about" className="relative rounded-t-[32px] bg-[#EAEAE6] px-5 pb-24 pt-20 lg:px-8">
+          <div className="mx-auto grid max-w-[1320px] gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+            <Reveal>
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#55554F]">About</p>
+              <h2 className="mt-4 font-display text-[clamp(36px,4.6vw,68px)] font-extrabold leading-[.95] tracking-[-0.045em]">A kit for every student, not one per classroom.</h2>
+            </Reveal>
+            <Reveal delay={120}>
+              <div className="flex flex-col gap-5 text-[17px] leading-relaxed text-[#3A3A36]">
+                <p>8086 trainer kits are expensive, so they live in the classroom. You get a few hours with one on lab day, shared with a whole bench, and then it is locked away until next week.</p>
+                <p>INDOORLABS puts the kit in your pocket. It runs your lab experiments in the browser, on a laptop or a phone, so you can practise as long as you like, from wherever you are. It is free, and it needs no account.</p>
+                <p className="text-[15px] text-[#55554F]">Developed at IIIT Allahabad.</p>
+              </div>
+            </Reveal>
+          </div>
+          <Reveal className="mx-auto mt-16 max-w-[1320px]">
+            <div id="founder" className="flex flex-wrap items-center justify-between gap-6 rounded-[20px] bg-white p-7">
+              <div>
+                <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#55554F]">Founder</p>
+                <p className="mt-2 font-display text-[clamp(28px,3vw,40px)] font-extrabold leading-none tracking-[-0.03em]">Sudhanshu Kalekinge</p>
+              </div>
+              <div className="flex flex-wrap gap-3 text-[15px]">
+                <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#0D0D0D] px-5 py-2.5 font-semibold transition-colors hover:bg-[#0D0D0D] hover:text-[#EAEAE6]">LinkedIn</a>
+                <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#0D0D0D] px-5 py-2.5 font-semibold transition-colors hover:bg-[#0D0D0D] hover:text-[#EAEAE6]">GitHub</a>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      </main>
+
+      {/* ---------------------------------------------------------- footer */}
+      <footer id="contact" className="rounded-t-[32px] bg-[#0D0D0D] px-5 pb-8 pt-16 text-[#EAEAE6] lg:px-8">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-12">
+          <div className="flex flex-wrap justify-between gap-10">
+            <div className="max-w-[440px]">
+              <p className="font-display text-[clamp(28px,3vw,40px)] font-extrabold leading-none tracking-[-0.03em]">Questions or feedback?</p>
+              <a href={`mailto:${EMAIL}`} className="mt-4 inline-block break-all text-[17px] text-[#FF7A3D] underline-offset-4 hover:underline">{EMAIL}</a>
+              <p className="mt-6 text-[15px] leading-relaxed text-[#A8A8A0]">Developed at <b className="text-[#EAEAE6]">IIIT Allahabad</b> so any student can run the 8086 lab anywhere, without waiting for a kit.</p>
+            </div>
+            <div className="flex flex-wrap gap-14 text-[15px] leading-[2]">
+              <div className="flex flex-col">
+                <Link href="/pro" className="hover:text-[#FF7A3D]">Pro Mode</Link>
+                <Link href="/kit" className="hover:text-[#FF7A3D]">Traditional Mode</Link>
+                <a href="#experiments" className="hover:text-[#FF7A3D]">Experiments</a>
+              </div>
+              <div className="flex flex-col">
+                <a href="#about" className="hover:text-[#FF7A3D]">About</a>
+                <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF7A3D]">LinkedIn</a>
+                <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF7A3D]">GitHub</a>
+              </div>
+            </div>
+          </div>
+          <p aria-hidden="true" className="select-none font-display text-[clamp(56px,13vw,200px)] font-extrabold leading-[.8] tracking-[-0.06em] text-[#1C1C1C]">INDOORLABS</p>
+          <div className="flex flex-wrap justify-between gap-3 font-mono text-[12px] text-[#8C8C84]">
+            <span>© 2026 INDOORLABS · Sudhanshu Kalekinge</span>
+            <span>IIIT Allahabad</span>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
