@@ -640,6 +640,9 @@ function parseOperand(text: string, kinds: Map<string, AsmSymbol['kind']>): Oper
     break;
   }
 
+  // A far address literal such as 1000:0200 (JMP/CALL only).
+  if (/^[^[\]:]+:[^[\]:]+$/.test(t) && !/^(ES|CS|SS|DS)\s*:/i.test(t)) return { kind: 'imm', expr: t, size, far, short, near };
+
   let seg: number | null = null;
   if ((m = t.match(/^(ES|CS|SS|DS)\s*:\s*(.*)$/i))) {
     seg = SREG[m[1].toUpperCase()];
