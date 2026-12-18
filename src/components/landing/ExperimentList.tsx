@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { EXPERIMENTS, type Program } from '@/content/experiments';
+import { ALL_EXPERIMENTS, type Program } from '@/content/experiments';
 import { assemble } from '@/emu/assembler';
 import { KIT_HANDOFF_KEY } from '../kit/useKit';
 
@@ -34,7 +34,7 @@ export function ExperimentList() {
 
   return (
     <div>
-      {EXPERIMENTS.map((e) => {
+      {ALL_EXPERIMENTS.map((e) => {
         const first = e.programs[0];
         return (
           <div key={e.number} className="group flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[#2A2A2A] py-5">
@@ -45,9 +45,11 @@ export function ExperimentList() {
                 {e.programs.length} program{e.programs.length === 1 ? '' : 's'}
               </p>
             </div>
+            {!first.kitOnly && (
             <button type="button" onClick={() => openInPro(first)} className="rounded-full border border-[#3A3A3A] px-4 py-2.5 text-[14px] transition-colors hover:border-[#8C8C84]">
               Load in Pro
             </button>
+            )}
             <button type="button" onClick={() => openOnKit(first)} className="rounded-full bg-[#EAEAE6] px-4 py-2.5 text-[14px] font-semibold text-[#0D0D0D] transition-colors hover:bg-white">
               Practice on kit
             </button>

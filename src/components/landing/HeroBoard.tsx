@@ -41,6 +41,7 @@ export function HeroBoard() {
     mode: 'prompt',
     instructions: 0,
     detail: null,
+    io: { module: 'keypad', control: 0x9b, portA: 0, portB: 0, portC: 0, leds: 0, switches: 0, keys: [] },
   };
   return (
     <div className={reduced ? '' : 'hero-rise'}>

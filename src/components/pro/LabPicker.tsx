@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { EXPERIMENTS, type Program } from '@/content/experiments';
+import { ALL_EXPERIMENTS, type Program } from '@/content/experiments';
 
 /** The lab-file index: every experiment from the manual, ready to load. */
-export function LabPicker({ open, onClose, onPick, currentId }: { open: boolean; onClose(): void; onPick(p: Program): void; currentId: string | null }) {
+export function LabPicker({ open, onClose, onPick, currentId, mode = 'pro' }: { open: boolean; onClose(): void; onPick(p: Program): void; currentId: string | null; mode?: 'pro' | 'kit' }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export function LabPicker({ open, onClose, onPick, currentId }: { open: boolean;
           </button>
         </div>
         <div className="overflow-y-auto px-5 pb-6 sm:px-7">
-          {EXPERIMENTS.map((e) => (
+          {ALL_EXPERIMENTS.map((e) => ({ ...e, programs: e.programs.filter((p) => mode === 'kit' || !p.kitOnly) })).filter((e) => e.programs.length > 0).map((e) => (
             <section key={e.number} className="border-b border-[#C9C9C0] py-4 last:border-0">
               <div className="flex items-baseline gap-3">
                 <span className="font-mono text-[13px] text-[#B83A00]">EXP {String(e.number).padStart(2, '0')}</span>

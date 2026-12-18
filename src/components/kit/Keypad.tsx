@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 
 interface Props {
   onKey(k: string): void;
+  /** Called on each tap so the page can play a key sound. */
+  onPress?(): void;
   /** Mode name from the monitor; the instruction shortcuts show while assembling. */
   mode: string;
 }
@@ -29,12 +31,13 @@ const TONES: Record<string, string> = {
 };
 
 /** Kit-style keypad for phones: hex digits, monitor commands, and instruction shortcuts. */
-export function Keypad({ onKey, mode }: Props) {
+export function Keypad({ onKey, onPress, mode }: Props) {
   const typing = useRef<HTMLInputElement>(null);
   const prev = useRef('');
 
   const press = (k: string) => {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(8);
+    onPress?.();
     onKey(k);
   };
 
