@@ -91,6 +91,11 @@ const ALL_MNEMONICS = new Set<string>([
   'JMP', 'CALL', 'RET', 'RETN', 'RETF', 'AAM', 'AAD', 'XLAT', 'ESC',
 ]);
 
+/** Every mnemonic, register and directive name, for editor completion. */
+export const MNEMONICS: readonly string[] = [...ALL_MNEMONICS].sort();
+export const REGISTERS: readonly string[] = [...Object.keys(REG16), ...Object.keys(REG8), ...Object.keys(SREG)];
+export const DIRECTIVE_NAMES: readonly string[] = [...DIRECTIVES].filter((d) => d !== '=');
+
 export function isMnemonic(word: string): boolean {
   return ALL_MNEMONICS.has(word.toUpperCase());
 }

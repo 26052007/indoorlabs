@@ -22,7 +22,20 @@ Phase 1, the emulator core, is done:
   their inputs and expected results.
 - `docs/kit-reference.md`: notes on the real ET-8086-AD-LCD kit.
 
-The IDE, Traditional kit mode, landing page and Learn hub come next.
+Phase 2, Pro Mode (`/pro`), is done:
+
+- CodeMirror editor with 8086 colours, completion, live error squiggles and
+  click-to-set breakpoints (or F9).
+- Runs in a Web Worker (`src/emu/worker.ts`) so endless loops never freeze the page;
+  Stop works mid-run and a 5,000,000-instruction watchdog pauses stuck programs.
+- 20×4 kit-style LCD, registers (click to edit), flags, and a memory viewer with
+  editable bytes. Changes from the last step or run are highlighted.
+- Run (F5), Step (F10), Step back (Shift+F10, up to 20,000 steps), Reset.
+- All lab-manual programs one click away; programs save in the browser and
+  open/save as `.asm` files.
+- Phone layout with Code / Registers / Memory tabs and an instruction shortcut bar.
+
+Traditional kit mode, the landing page and the Learn hub come next.
 
 ## Commands
 
