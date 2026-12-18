@@ -46,14 +46,14 @@ the manual (at `1000:0200`) is reproduced byte for byte by our assembler, see
 
 The real monitor ROM is not documented in the material we have, so these are
 our own definitions, written to fit how the manual programs use them. They are
-built in the kit-mode phase (not yet in this code), and will
+implemented in `src/emu/monitor.ts` and will
 be documented in the downloadable user manual.
 
 | Call | What it does in INDOORLABS |
 | --- | --- |
-| `INT AC` | Show the byte in AL as two hex digits on the LCD |
-| `INT AE` | Show the word in AX as four hex digits on the LCD |
-| `INT AB` | Clear the LCD data line and home the cursor |
+| `INT AC` | Show AL in the DATA field as two hex digits |
+| `INT AE` | Show AX in the ADDR field as four hex digits |
+| `INT AB` | Short delay (keypad debounce); registers are kept |
 | `INT 03` | Breakpoint: stop and show `BREAK AT INT 03` and the registers |
 
 ## Blueprint versus the real kit (decided: match the real kit)

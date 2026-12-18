@@ -35,7 +35,18 @@ Phase 2, Pro Mode (`/pro`), is done:
   open/save as `.asm` files.
 - Phone layout with Code / Registers / Memory tabs and an instruction shortcut bar.
 
-Traditional kit mode, the landing page and the Learn hub come next.
+Phase 3, Traditional kit mode (`/kit`), is done:
+
+- A kit monitor (`src/emu/monitor.ts`) on a 20×4 LCD with the `ET-86LCD` prompt:
+  `A` assemble, `U` unassemble, `D` dump, `E` edit memory, `R` registers, `G` go, `T` trace.
+  Numbers are hex, like the real kit. `INT AC`, `INT AE` and `INT AB` show values like the manual's programs expect.
+- A board drawn after the ET-8086-AD-LCD, with working RESET and STEP keys.
+- PC keyboard input (F9 RESET, F8 STEP); on phones a kit-style keypad plus the phone's own keyboard.
+- A disassembler (`src/emu/disassembler.ts`), checked by round-tripping 40,000 random encodings
+  through the assembler and against the CPU's own instruction lengths.
+- Load a lab program into the kit from the picker, or press "Run on kit" in Pro Mode.
+
+The landing page and the Learn hub come next.
 
 ## Commands
 

@@ -68,3 +68,61 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ------------------------------------------------------------ kit board */
+.kit-wood {
+  background: linear-gradient(135deg, #e2be86, #c89a5c 60%, #b98a4e);
+  box-shadow: inset 0 0 0 0.25cqw rgba(120, 78, 28, 0.35);
+}
+.kit-pcb {
+  background-color: #1e6a3a;
+  background-image:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.07), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 20h14l6-6h20M20 40V26' stroke='%232C8A4C' stroke-width='1.4' fill='none' opacity='.5'/%3E%3C/svg%3E");
+}
+.kit-redkey {
+  background: radial-gradient(circle at 50% 35%, #ff5a4a, #d62b1e 55%, #a81d12);
+  box-shadow: 0 0.55cqw 0 #6f120a, 0 0.9cqw 1cqw rgba(0, 0, 0, 0.4), inset 0 0.2cqw 0 rgba(255, 255, 255, 0.3);
+  transition: transform 80ms, box-shadow 80ms;
+  cursor: pointer;
+}
+.kit-redkey:active {
+  transform: translateY(0.45cqw);
+  box-shadow: 0 0.1cqw 0 #6f120a, 0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.4), inset 0 0.2cqw 0 rgba(255, 255, 255, 0.3);
+}
+.kit-led {
+  background: #ff3b2b;
+  box-shadow: 0 0 1cqw #ff3b2b;
+}
+.kit-pins {
+  background-image: linear-gradient(90deg, transparent 20%, #bdbdb5 20% 80%, transparent 80%);
+}
+.kit-pins[data-vertical] {
+  background-image: linear-gradient(180deg, transparent 20%, #bdbdb5 20% 80%, transparent 80%);
+}
+.kit-header-pins {
+  background-image: radial-gradient(circle, #d9c25c 28%, transparent 32%);
+  background-repeat: repeat;
+}
+
+/* ------------------------------------------------------------ LCD cursor */
+.lcd-cursor {
+  background: var(--lcd-ink);
+  color: var(--lcd-bg);
+  animation: lcd-blink 1.05s steps(1) infinite;
+}
+@keyframes lcd-blink {
+  50% { background: transparent; color: var(--lcd-ink); }
+}
+
+/* ------------------------------------------------------------ phone keys */
+.kit-key {
+  transition: transform 70ms, box-shadow 70ms;
+  box-shadow: 0 3px 0 #000;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.kit-key:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #000;
+}

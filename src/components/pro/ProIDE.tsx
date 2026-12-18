@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { assemble } from '@/emu/assembler';
+import { KIT_HANDOFF_KEY } from '../kit/useKit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyBinding } from '@codemirror/view';
 import { EXPERIMENTS, type MemoryInit, type Program } from '@/content/experiments';
@@ -143,6 +146,23 @@ export default function ProIDE() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
+  const router = useRouter();
+  const [sendError, setSendError] = useState<string | null>(null);
+  const sendToKit = () => {
+    const r = assemble(file.source);
+    if (!r.ok) {
+      setSendError(`Line ${r.errors[0]?.line}: ${r.errors[0]?.message}`);
+      return;
+    }
+    const chunks = [...r.chunks, ...file.inputs].map((c) => ({ segment: c.segment, offset: c.offset, bytes: c.bytes }));
+    try {
+      sessionStorage.setItem(KIT_HANDOFF_KEY, JSON.stringify({ chunks, cs: r.entry.cs, ip: r.entry.ip }));
+    } catch {
+      /* the kit opens empty if storage is blocked */
+    }
+    router.push('/kit');
+  };
+
   const openFile = async (f: File) => {
     const text = (await f.text()).replace(/\r\n?/g, '\n');
     const next: Saved = { name: f.name, source: text, inputs: [], programId: null };
@@ -182,6 +202,7 @@ export default function ProIDE() {
             <TopButton onClick={newFile}>New</TopButton>
             <TopButton onClick={() => fileInput.current?.click()}>Open</TopButton>
             <TopButton onClick={saveFile}>Save .asm</TopButton>
+            <TopButton onClick={sendToKit}>Run on kit</TopButton>
           </div>
           <details className="relative md:hidden">
             <summary aria-label="File menu" className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-full border border-[#3A3A3A] [&::-webkit-details-marker]:hidden">
@@ -195,11 +216,12 @@ export default function ProIDE() {
               <MenuItem onClick={newFile}>New program</MenuItem>
               <MenuItem onClick={() => fileInput.current?.click()}>Open .asm file</MenuItem>
               <MenuItem onClick={saveFile}>Save as .asm</MenuItem>
+              <MenuItem onClick={sendToKit}>Run on the kit</MenuItem>
             </div>
           </details>
-          <span title="Traditional kit mode is coming next" className="hidden cursor-not-allowed rounded-full border border-[#2A2A2A] px-4 py-2 text-[14px] text-[#6E6E66] lg:inline">
-            Kit mode · soon
-          </span>
+          <Link href="/kit" className="hidden rounded-full border border-[#3A3A3A] px-4 py-2 text-[14px] transition-colors hover:border-[#8C8C84] lg:inline">
+            Kit mode
+          </Link>
         </div>
         <input
           ref={fileInput}
@@ -368,6 +390,11 @@ export default function ProIDE() {
         <span className="shrink-0 text-[#5E5E58]">Developed at IIIT Allahabad</span>
       </footer>
 
+      {sendError && (
+        <p role="alert" onClick={() => setSendError(null)} className="fixed inset-x-3 bottom-24 z-30 rounded-xl bg-[#3A1410] px-4 py-3 text-[14px] text-[#FF9A8F] shadow-2xl lg:bottom-12 lg:left-auto lg:right-6 lg:max-w-sm">
+          Cannot send to the kit. {sendError}
+        </p>
+      )}
       <LabPicker open={picker} onClose={() => setPicker(false)} onPick={openProgram} currentId={file.programId} />
     </div>
   );
